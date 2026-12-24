@@ -349,7 +349,22 @@ PREPARE_SCRIPT "$@"
 for i in "${FIRMWARES[@]}"; do
     PARSE_FIRMWARE_STRING "$i" || exit 1
 
-    LATEST_FIRMWARE="$(GET_LATEST_FIRMWARE "$MODEL" "$CSC")"
+    if [[ "$i" == "$SOURCE_FIRMWARE" && -n "$SOURCE_FIRMWARE_VERSION" ]]; then
+        LATEST_FIRMWARE="$SOURCE_FIRMWARE_VERSION"
+        if ! $FORCE && [[ "$(cat "$FW_DIR/${MODEL}_${CSC}/.extracted" 2>/dev/null)" == "$LATEST_FIRMWARE" ]]; then
+            continue
+        fi
+        if [[ "$(cat "$ODIN_DIR/${MODEL}_${CSC}/.downloaded" 2>/dev/null)" != "$LATEST_FIRMWARE" ]]; then
+            LOGE "Run scripts/download_fw.sh --ignore-target to prepare $LATEST_FIRMWARE"
+            exit 1
+        fi
+        if ! $FORCE && [[ -f "$FW_DIR/${MODEL}_${CSC}/.extracted" ]]; then
+            LOGE "Different donor extracted. Use --force --ignore-target to replace it"
+            exit 1
+        fi
+    else
+        LATEST_FIRMWARE="$(GET_LATEST_FIRMWARE "$MODEL" "$CSC")"
+    fi
     if [ ! "$LATEST_FIRMWARE" ]; then
         LOGE "Latest available firmware could not be fetched"
         exit 1

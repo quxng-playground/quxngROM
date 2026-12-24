@@ -135,6 +135,12 @@ PARSE_FIRMWARE_STRING()
         return 1
     fi
 
+    IMEI=""
+    SERIAL_NO=""
+    if [[ "$STRING" == "$SOURCE_FIRMWARE" && -n "$SOURCE_FIRMWARE_VERSION" ]]; then
+        return 0
+    fi
+
     local THIRD
     THIRD="$(cut -d "/" -f 3 -s <<< "$STRING")"
     if [ ! "$THIRD" ]; then

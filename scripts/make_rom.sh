@@ -120,6 +120,11 @@ trap 'PRINT_BUILD_OUTCOME' EXIT
 trap 'echo' INT
 
 if $BUILD_ROM; then
+    if [[ -n "$SOURCE_FIRMWARE_VERSION" && -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" &&
+            "$(cat "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted")" != "$SOURCE_FIRMWARE_VERSION" ]]; then
+        LOGE "Wrong donor version. Prepare and extract $SOURCE_FIRMWARE_VERSION first"
+        exit 1
+    fi
     [ -d "$APKTOOL_DIR" ] && rm -rf "$APKTOOL_DIR"
     [ -f "$WORK_DIR/.completed" ] && rm -f "$WORK_DIR/.completed"
 

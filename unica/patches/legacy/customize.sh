@@ -186,14 +186,21 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
     if [ -f "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" ] && \
             ! xxd -p -c 4 "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" | grep -q "1853$"; then
         PATCHED=true
-        APPLY_PATCH "system" "system/framework/services.jar" \
-            "$MODPATH/lights/services.jar/0001-Backport-legacy-SehLights-HAL-code.patch"
+        if [[ "$SOURCE_FIRMWARE" == SM-S911B/* && "$SOURCE_PLATFORM_SDK_VERSION" == 37 ]]; then
+            APPLY_PATCH "system" "system/framework/services.jar" \
+                "$MODPATH/lights/services.jar/s23.patch"
+        else
+            APPLY_PATCH "system" "system/framework/services.jar" \
+                "$MODPATH/lights/services.jar/0001-Backport-legacy-SehLights-HAL-code.patch"
+        fi
     fi
 fi
 
 # Ensure config_num_physical_slots is configured (pre-API 36)
 # https://android.googlesource.com/platform/frameworks/opt/telephony/+/42e37234cee15c9f3fcfac0532110abfc8843b99%5E%21/#F0
-if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
+# S23 Android 17's UiccController already includes the ro.vendor.api_level <= 0x316a4 mCis.length adjustment.
+if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ] && \
+        ! [[ "$SOURCE_FIRMWARE" == SM-S911B/* && "$SOURCE_PLATFORM_SDK_VERSION" == 37 ]]; then
     if [ ! "$(GET_PROP "ro.telephony.sim_slots.count")" ] && \
             ! grep -q "ro.telephony.sim_slots.count" "$WORK_DIR/vendor/bin/secril_config_svc" && \
             ! grep -q -r "config_num_physical_slots" "$WORK_DIR/vendor/overlay"; then

@@ -113,6 +113,41 @@ PREPARE_SCRIPT "$@"
 for i in "${FIRMWARES[@]}"; do
     PARSE_FIRMWARE_STRING "$i" || exit 1
 
+    if [[ "$i" == "$SOURCE_FIRMWARE" && -n "$SOURCE_FIRMWARE_VERSION" ]]; then
+        DIR="$ODIN_DIR/${MODEL}_${CSC}"
+        mkdir -p "$DIR" || exit 1
+        if ! $FORCE && [[ "$(cat "$DIR/.downloaded" 2>/dev/null)" == "$SOURCE_FIRMWARE_VERSION" ||
+                "$(cat "$FW_DIR/${MODEL}_${CSC}/.extracted" 2>/dev/null)" == "$SOURCE_FIRMWARE_VERSION" ]]; then
+            LOG "- $MODEL $SOURCE_FIRMWARE_VERSION already available"
+            continue
+        fi
+
+        IFS=/ read -r AP CSC_BUILD CP <<< "$SOURCE_FIRMWARE_VERSION"
+        if ! compgen -G "$DIR/*.zip" >/dev/null; then
+            if [[ ! "$SOURCE_IMEI" =~ ^[0-9]{15}$ && -z "$SOURCE_SERIAL" ]]; then
+                LOGE "Place the $AP Odin ZIP in $DIR or supply SOURCE_IMEI or SOURCE_SERIAL"
+                exit 1
+            fi
+            (cd "$OUT_DIR" && samloader -m "$MODEL" -r "$CSC" -i "$SOURCE_IMEI" -s "$SOURCE_SERIAL" \
+                download -v "$SOURCE_FIRMWARE_VERSION/$AP" -O "$DIR" >/dev/null) || exit 1
+        fi
+
+        # Match the actual package names even when a mirror renames the ZIP.
+        for ZIP_FILE in "$DIR"/*.zip; do
+            FILES="$(unzip -Z1 "$ZIP_FILE")" || continue
+            grep -q "^AP_${AP}_.*[.]tar[.]md5$" <<< "$FILES" || continue
+            grep -q "^BL_${AP}_.*[.]tar[.]md5$" <<< "$FILES" || continue
+            grep -q "^CSC_.*${CSC_BUILD}_.*[.]tar[.]md5$" <<< "$FILES" || continue
+            grep -q "^CP_${CP}_.*[.]tar[.]md5$" <<< "$FILES" || continue
+            unzip -o "$ZIP_FILE" '*.tar.md5' -d "$DIR" || exit 1
+            VERIFY_ODIN_PACKAGES
+            echo -n "$SOURCE_FIRMWARE_VERSION" > "$DIR/.downloaded" || exit 1
+            continue 2
+        done
+        LOGE "No matching $SOURCE_FIRMWARE_VERSION Odin ZIP in $DIR"
+        exit 1
+    fi
+
     LATEST_FIRMWARE="$(GET_LATEST_FIRMWARE "$MODEL" "$CSC")"
     if [ ! "$LATEST_FIRMWARE" ]; then
         LOGE "Latest available firmware could not be fetched"

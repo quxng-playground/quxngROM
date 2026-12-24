@@ -1,0 +1,54 @@
+Subject: [PATCH] Match SecureElement hardware discovery to the non-eSE target
+
+diff --git a/smali/com/android/se/internal/UtilExtension.smali b/smali/com/android/se/internal/UtilExtension.smali
+--- a/smali/com/android/se/internal/UtilExtension.smali
++++ b/smali/com/android/se/internal/UtilExtension.smali
+@@ -29,7 +29,7 @@
+ 
+     sput-object v0, Lcom/android/se/internal/UtilExtension;->DUMP_ID:[B
+ 
+-    const-string v0, "JCOP6.3U"
++    const-string v0, ""
+ 
+     invoke-virtual {v0}, Ljava/lang/String;->isBlank()Z
+ 
+@@ -810,11 +810,11 @@
+ 
+     invoke-static {v0, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    const-string v3, "eSE_COS: JCOP6.3U"
++    const-string v3, "eSE_COS: "
+ 
+     invoke-static {v0, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    const-string v3, "eSE_Vendor: NXP"
++    const-string v3, "eSE_Vendor: "
+ 
+     invoke-static {v0, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -826,7 +826,7 @@
+ 
+     const/4 v4, 0x1
+ 
+-    if-eqz v3, :cond_1
++    if-eqz v3, :cond_2
+ 
+     const-string v3, "ese"
+ 
+@@ -836,7 +836,6 @@
+ 
+     if-eqz v2, :cond_2
+ 
+-    :cond_1
+     move v2, v4
+ 
+     goto :goto_0
+@@ -967,7 +966,7 @@
+ 
+     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+ 
+-    const-string v1, ", eSE_COS: JCOP6.3U"
++    const-string v1, ", eSE_COS: "
+ 
+     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 

@@ -1,0 +1,76 @@
+Subject: [PATCH] Omit S23 SemService startup and embedded chip metadata
+
+diff --git a/smali/com/android/server/SystemConfig.smali b/smali/com/android/server/SystemConfig.smali
+--- a/smali/com/android/server/SystemConfig.smali
++++ b/smali/com/android/server/SystemConfig.smali
+@@ -2650,7 +2650,7 @@
+ 
+     invoke-static {v2, v9}, Landroid/util/Slog;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    const-string/jumbo v9, "eSE_COS: JCOP6.3U"
++    const-string/jumbo v9, "eSE_COS: "
+ 
+     invoke-static {v2, v9}, Landroid/util/Slog;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+@@ -2664,7 +2664,7 @@
+ 
+     const/4 v11, 0x0
+ 
+-    if-eqz v9, :cond_16
++    if-eqz v9, :cond_17
+ 
+     invoke-virtual {v0, v10}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+ 
+@@ -2672,7 +2672,6 @@
+ 
+     if-eqz v0, :cond_17
+ 
+-    :cond_16
+     move v0, v6
+ 
+     goto :goto_10
+diff --git a/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali b/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali
+--- a/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali
++++ b/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali
+@@ -26,29 +26,6 @@
+ 
+     move-result-object v1
+ 
+-    const-string/jumbo v2, "SemService"
+-
+-    invoke-virtual {v1, v2}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
+-
+-    :try_start_0
+-    const-class v3, Lcom/android/server/SemService;
+-
+-    invoke-static {v2, v3}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Ljava/lang/Class;)V
+-    :try_end_0
+-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+-
+-    goto :goto_0
+-
+-    :catchall_0
+-    move-exception v2
+-
+-    const-string v3, "Failure starting SemService"
+-
+-    invoke-static {v3, v2}, Lcom/android/server/SystemServer;->reportWtf(Ljava/lang/String;Ljava/lang/Throwable;)V
+-
+-    :goto_0
+-    invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
+-
+     const-string v2, "Blockchain Service"
+ 
+     invoke-virtual {v1, v2}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
+diff --git a/smali_classes2/com/samsung/ucm/ucmservice/CredentialManagerService.smali b/smali_classes2/com/samsung/ucm/ucmservice/CredentialManagerService.smali
+--- a/smali_classes2/com/samsung/ucm/ucmservice/CredentialManagerService.smali
++++ b/smali_classes2/com/samsung/ucm/ucmservice/CredentialManagerService.smali
+@@ -23981,7 +23981,7 @@
+     :cond_16
+     const-string/jumbo v0, "applet_ese_chip_vendor"
+ 
+-    const-string/jumbo v3, "NXP"
++    const-string/jumbo v3, ""
+ 
+     invoke-virtual {v9, v0, v3}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+ 
