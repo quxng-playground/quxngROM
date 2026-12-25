@@ -9,12 +9,12 @@ TMP_DIR="$OUT_DIR/target/$TARGET_CODENAME/zip"
 
 PRIVATE_KEY_PATH="$SRC_DIR/security/"
 PUBLIC_KEY_PATH="$SRC_DIR/security/"
-if $ROM_IS_OFFICIAL; then
-    PRIVATE_KEY_PATH+="unica_ota"
-    PUBLIC_KEY_PATH+="unica_ota"
-else
+if [[ "$ROM_CERT_PREFIX" == "aosp" ]]; then
     PRIVATE_KEY_PATH+="aosp_testkey"
     PUBLIC_KEY_PATH+="aosp_testkey"
+else
+    PRIVATE_KEY_PATH+="${ROM_CERT_PREFIX}_ota"
+    PUBLIC_KEY_PATH+="${ROM_CERT_PREFIX}_ota"
 fi
 PRIVATE_KEY_PATH+=".pk8"
 PUBLIC_KEY_PATH+=".x509.pem"

@@ -39,8 +39,8 @@ else
     FINGERPRINT+="user/"
 fi
 
-# test-keys/release-keys for $ROM_IS_OFFICIAL
-if $ROM_IS_OFFICIAL; then
+# test-keys/release-keys depending on the certificate used
+if [[ "$ROM_CERT_PREFIX" != "aosp" ]]; then
     FINGERPRINT+="release-keys"
 else
     FINGERPRINT+="test-keys"

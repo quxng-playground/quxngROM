@@ -69,13 +69,8 @@ SIGN_APEX()
 {
     LOG "- Signing ${1//$WORK_DIR/}"
 
-    local CERT_PREFIX="aosp"
-    if $ROM_IS_OFFICIAL; then
-        CERT_PREFIX="unica"
-    fi
-
     # https://android.googlesource.com/platform/build/+/refs/tags/android-16.0.0_r4/tools/releasetools/apex_utils.py#394
-    EVAL "signapk -a 4096 --align-file-size \"$SRC_DIR/security/${CERT_PREFIX}_platform.x509.pem\" \"$SRC_DIR/security/${CERT_PREFIX}_platform.pk8\" \"$1\" \"$1.signed\""
+    EVAL "signapk -a 4096 --align-file-size \"$SRC_DIR/security/${ROM_CERT_PREFIX}_platform.x509.pem\" \"$SRC_DIR/security/${ROM_CERT_PREFIX}_platform.pk8\" \"$1\" \"$1.signed\""
     mv -f "$1.signed" "$1"
 }
 
