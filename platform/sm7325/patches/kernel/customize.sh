@@ -63,10 +63,16 @@ if [ -d "$TMP_DIR" ]; then
 fi
 EVAL "mkdir -p \"$TMP_DIR\""
 
+KERNEL_REPO="https://github.com/UN1CA/kernel_samsung_sm7325/releases/latest/download"
+if [[ "$TARGET_CODENAME" == "a52sxq" ]]; then
+    # Fixes a hotword session leak which makes audio playback stutter
+    KERNEL_REPO="https://github.com/quxngeh/quxngROM_kernel_samsung_sm7325/releases/latest/download"
+fi
+
 LOG_STEP_IN "- Downloading kernel artifacts"
 for f in "Image-$TARGET_CODENAME" "dtb-$TARGET_CODENAME" "dtbo-$TARGET_CODENAME.img" "modules-$TARGET_CODENAME.tar.gz"; do
     LOG "- Downloading $f"
-    DOWNLOAD_FILE "https://github.com/UN1CA/kernel_samsung_sm7325/releases/latest/download/$f" "$TMP_DIR/$f"
+    DOWNLOAD_FILE "$KERNEL_REPO/$f" "$TMP_DIR/$f"
 done
 LOG_STEP_OUT
 
@@ -105,5 +111,5 @@ EVAL "sed -i '/^\$/{\$d;N;/\\n\$/D}' \"$WORK_DIR/vendor/etc/init/netmgrd.rc\""
 
 EVAL "rm -rf \"$TMP_DIR\""
 
-unset MKBOOTIMG_ARGS
+unset KERNEL_REPO MKBOOTIMG_ARGS
 unset -f EXTRACT_RAMDISK REPACK_BOOT_IMAGE REPACK_RAMDISK UNPACK_BOOT_IMAGE
