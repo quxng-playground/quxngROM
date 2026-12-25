@@ -7,6 +7,18 @@ set -e
 #[
 source "$SRC_DIR/scripts/utils/module_utils.sh" || exit 1
 
+# Diagnostic mode only. Preserve normal error handling for every other operation.
+if [[ -n "$ROM_PATCH_REPORT" ]]; then
+    RECORD_FAILURE()
+    {
+        printf '%s\t%s\t%s\n' "$1" "${MODPATH:-$f}" "${*:2}" >> "$ROM_PATCH_REPORT"
+    }
+    # Called by sourced customize.sh scripts.
+    # shellcheck disable=SC2317
+    SMALI_PATCH() { _SMALI_PATCH "$@" || RECORD_FAILURE SMALI "$@"; }
+    APPLY_PATCH() { _APPLY_PATCH "$@" || RECORD_FAILURE PATCH "$@"; }
+fi
+
 APPLY_MODULE()
 {
     local MODPATH="$1"
@@ -134,7 +146,18 @@ elif [ ! -d "$1" ]; then
 fi
 
 while IFS= read -r f; do
-    APPLY_MODULE "$f"
+    if [[ -n "$ROM_PATCH_REPORT" ]]; then
+        # Isolate a failed module, including scripts that call exit or change shell options.
+        set +e
+        ( set -e; APPLY_MODULE "$f" )
+        status=$?
+        set -e
+        if (( status != 0 )); then
+            RECORD_FAILURE MODULE "$status"
+        fi
+    else
+        APPLY_MODULE "$f"
+    fi
 done < <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
 
 exit 0

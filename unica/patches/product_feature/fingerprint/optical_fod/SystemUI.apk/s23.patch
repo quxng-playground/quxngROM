@@ -1,0 +1,130 @@
+Subject: [PATCH] Support optical fingerprint on S23 donor
+
+--- a/smali/com/android/keyguard/KeyguardUpdateMonitor.smali
++++ b/smali/com/android/keyguard/KeyguardUpdateMonitor.smali
+@@ -26,6 +26,8 @@
+ 
+ 
+ # instance fields
++.field private mOpticalMaskToken:Landroid/os/IBinder;
++
+ .field public mActiveMobileDataSubscription:I
+ 
+ .field public final mActiveUnlockConfig:Lcom/android/keyguard/ActiveUnlockConfig;
+@@ -9068,6 +9070,8 @@
+ 
+     iput v0, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mFingerprintRunningState:I
+ 
++    invoke-direct {p0, v0}, Lcom/android/keyguard/KeyguardUpdateMonitor;->updateOpticalMask(Z)V
++
+     iput-boolean v0, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mFingerprintDetectRunning:Z
+ 
+     iput v0, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mFaceRunningState:I
+@@ -9751,6 +9755,8 @@
+     :goto_1
+     iput p1, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mFingerprintRunningState:I
+ 
++    invoke-direct {p0, v2}, Lcom/android/keyguard/KeyguardUpdateMonitor;->updateOpticalMask(Z)V
++
+     if-nez p1, :cond_2
+ 
+     iput-boolean v1, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mFingerprintDetectRunning:Z
+@@ -12112,3 +12118,37 @@
+ 
+     return-void
+ .end method
++
++.method private updateOpticalMask(Z)V
++    .locals 2
++
++    iget-object v0, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mFpm:Landroid/hardware/fingerprint/FingerprintManager;
++
++    if-eqz v0, :done
++
++    iget-object v1, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mOpticalMaskToken:Landroid/os/IBinder;
++
++    if-eqz p1, :remove
++
++    if-nez v1, :done
++
++    invoke-virtual {v0}, Landroid/hardware/fingerprint/FingerprintManager;->semAddMaskView()Landroid/os/IBinder;
++
++    move-result-object v1
++
++    iput-object v1, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mOpticalMaskToken:Landroid/os/IBinder;
++
++    return-void
++
++    :remove
++    if-eqz v1, :done
++
++    invoke-virtual {v0, v1}, Landroid/hardware/fingerprint/FingerprintManager;->semRemoveMaskView(Landroid/os/IBinder;)I
++
++    const/4 v1, 0x0
++
++    iput-object v1, p0, Lcom/android/keyguard/KeyguardUpdateMonitor;->mOpticalMaskToken:Landroid/os/IBinder;
++
++    :done
++    return-void
++.end method
+--- a/smali_classes4/com/android/systemui/util/DeviceType.smali
++++ b/smali_classes4/com/android/systemui/util/DeviceType.smali
+@@ -737,29 +737,11 @@
+ .end method
+ 
+ .method public static isOpticalFingerprintSupported()Z
+-    .locals 3
+-
+-    sget v0, Lcom/android/systemui/util/DeviceType;->supportOpticalFingerprint:I
+-
+-    const/4 v1, -0x1
+-
+-    const/4 v2, 0x0
+-
+-    if-ne v0, v1, :cond_0
+-
+-    sput v2, Lcom/android/systemui/util/DeviceType;->supportOpticalFingerprint:I
+-
+-    :cond_0
+-    sget v0, Lcom/android/systemui/util/DeviceType;->supportOpticalFingerprint:I
+-
+-    const/4 v1, 0x1
+-
+-    if-ne v0, v1, :cond_1
+-
+-    return v1
+-
+-    :cond_1
+-    return v2
++    .locals 1
++
++    const/4 v0, 0x1
++
++    return v0
+ .end method
+ 
+ .method public static isQcomChipType()Z
+--- a/smali_classes3/com/android/systemui/shade/SecNotificationShadeWindowControllerHelperImpl.smali
++++ b/smali_classes3/com/android/systemui/shade/SecNotificationShadeWindowControllerHelperImpl.smali
+@@ -423,7 +423,7 @@
+ 
+     iget p1, v1, Landroid/view/WindowManager$LayoutParams;->samsungFlags:I
+ 
+-    const/high16 v0, 0x40000
++    const/high16 v0, 0x60000
+ 
+     or-int/2addr p1, v0
+ 
+--- a/smali_classes3/com/android/systemui/statusbar/phone/CentralSurfacesImpl.smali
++++ b/smali_classes3/com/android/systemui/statusbar/phone/CentralSurfacesImpl.smali
+@@ -5962,6 +5962,10 @@
+ 
+     iput-object v3, v0, Lcom/android/systemui/shade/NotificationShadeWindowControllerImpl;->mLp:Landroid/view/WindowManager$LayoutParams;
+ 
++    const/high16 v9, 0x20000
++
++    invoke-virtual {v3, v9}, Landroid/view/WindowManager$LayoutParams;->semAddExtensionFlags(I)V
++
+     iget-object v3, v0, Lcom/android/systemui/shade/NotificationShadeWindowControllerImpl;->mWindowRootView:Lcom/android/systemui/scene/ui/view/WindowRootView;
+ 
+     invoke-virtual {v3}, Landroid/view/ViewGroup;->getContext()Landroid/content/Context;

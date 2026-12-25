@@ -72,26 +72,70 @@ while IFS= read -r f; do
     fi
 done < <(find "$MODPATH/SecSettings.apk" -type f)
 
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    # R8 made the AlertDialog.Builder setters return void and merged StartActivityForResult into a class with an int ID
+    LOG "- Adapting UN1CA Settings to the S23 AndroidX classes"
+    EVAL "sed -i -E 's/(AlertDialog\\\$Builder;->set[A-Za-z]+\([^)]*\))Landroidx\S+/\1V/' \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4/io/mesalabs/unica/utils/Utils.smali\""
+    for f in "keybox/KeyboxLoadPreferenceController" "pif/PIFCustomPreferenceController"; do
+        EVAL "sed -i -E 's/^    invoke-direct \{p1\}, (\S+StartActivityForResult;-><init>\()\)V/    const\/4 p2, 0x0\n\n    invoke-direct {p1, p2}, \1I)V/' \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4/io/mesalabs/unica/settings/$f.smali\""
+    done
+    unset f
+fi
+
 # Add UN1CA Settings SearchIndexableData registrations
-LOG "- Patching \"smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali\" in /system/system/priv-app/SecSettings.apk"
-SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali" "replaceall" \
-    '.class public final Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
-    '.class public Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
-    > /dev/null
-LOG "- Patching \"smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali\" in /system/system/priv-app/SecSettings.apk"
-SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
-    'invoke()Ljava/lang/Object;' \
-    'new-instance p0, Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
-    'new-instance p0, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;' \
-    > /dev/null
-SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
-    'invoke()Ljava/lang/Object;' \
-    'invoke-direct {p0}, Lcom/android/settingslib/search/SearchIndexableResourcesBase;-><init>()V' \
-    'invoke-direct {p0}, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;-><init>()V' \
-    > /dev/null
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    # R8 stripped SearchIndexableResourcesMobile/Base.<init>() on S23; register directly in the lambda instead.
+    EVAL "rm -f \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4/io/mesalabs/unica/search/UnicaSearchIndexableResources.smali\""
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/SecSettings.apk/s23-search.patch"
+else
+    LOG "- Patching \"smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali\" in /system/system/priv-app/SecSettings.apk"
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali/com/android/settingslib/search/SearchIndexableResourcesMobile.smali" "replaceall" \
+        '.class public final Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
+        '.class public Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
+        > /dev/null
+    LOG "- Patching \"smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali\" in /system/system/priv-app/SecSettings.apk"
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
+        'invoke()Ljava/lang/Object;' \
+        'new-instance p0, Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
+        'new-instance p0, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;' \
+        > /dev/null
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
+        'invoke()Ljava/lang/Object;' \
+        'invoke-direct {p0}, Lcom/android/settingslib/search/SearchIndexableResourcesBase;-><init>()V' \
+        'invoke-direct {p0}, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;-><init>()V' \
+        > /dev/null
+fi
+
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/priv-app/MultiSoundSetting/MultiSoundSetting.apk" \
+        "$MODPATH/MultiSoundSetting.apk/s23.patch"
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/framework.jar/s23.patch"
+    # S23 classes.dex overflows 64K method refs by 3 after hooks; offload leaf android/gesture to classes7.dex.
+    if [ -d "$APKTOOL_DIR/system/framework/framework.jar/smali/android/gesture" ]; then
+        EVAL "mkdir -p \"$APKTOOL_DIR/system/framework/framework.jar/smali_classes7/android\""
+        EVAL "mv \"$APKTOOL_DIR/system/framework/framework.jar/smali/android/gesture\" \"$APKTOOL_DIR/system/framework/framework.jar/smali_classes7/android/gesture\""
+    fi
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/s23.patch"
+else
+    APPLY_PATCH "system" "system/priv-app/MultiSoundSetting/MultiSoundSetting.apk" \
+        "$MODPATH/MultiSoundSetting.apk/0001-Allow-more-than-five-apps.patch"
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/framework.jar/0001-Allow-unlimited-storage-for-Google-Photos.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0001-Allow-disabling-secure-windows.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0002-Allow-app-downgrade.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0003-Allow-app-target-SDK-bypass.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/services.jar/0004-Allow-disable-screen-capture-detection.patch"
+fi
 
 DECODE_APK "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk"
 LOG "- Patching \"smali_classes2/com/samsung/android/settings/intelligence/search/categorizing/TopLevelKeysCollector.smali\" in /system/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk"

@@ -1,0 +1,76 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Disable remaining Knox SDP hook on S23 donor
+
+---
+
+diff --git a/smali/com/android/server/knox/dar/DarManagerService.smali b/smali/com/android/server/knox/dar/DarManagerService.smali
+index 787ef1c..76554f5 100644
+--- a/smali/com/android/server/knox/dar/DarManagerService.smali
++++ b/smali/com/android/server/knox/dar/DarManagerService.smali
+@@ -2133,63 +2133,8 @@
+ .end method
+ 
+ .method public final isSdpSupportedSecureFolder(I)Z
+-    .locals 3
+-
+-    iget-object v0, p0, Lcom/android/server/knox/dar/DarManagerService;->mInjector:Lcom/android/server/knox/dar/DarManagerService$Injector;
+-
+-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {}, Landroid/os/Binder;->clearCallingIdentity()J
+-
+-    move-result-wide v0
+-
+-    iget-object v2, p0, Lcom/android/server/knox/dar/DarManagerService;->mUserManager:Landroid/os/UserManager;
+-
+-    if-eqz v2, :cond_0
+-
+-    invoke-virtual {v2, p1}, Landroid/os/UserManager;->getUserInfo(I)Landroid/content/pm/UserInfo;
+-
+-    move-result-object p1
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 p1, 0x0
+-
+-    :goto_0
+-    iget-object p0, p0, Lcom/android/server/knox/dar/DarManagerService;->mInjector:Lcom/android/server/knox/dar/DarManagerService$Injector;
+-
+-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v0, v1}, Landroid/os/Binder;->restoreCallingIdentity(J)V
+-
+-    if-eqz p1, :cond_1
+-
+-    goto :goto_1
+-
+-    :cond_1
+-    sget-object p1, Lcom/android/server/knox/dar/DarManagerService;->NULL_USER:Landroid/content/pm/UserInfo;
+-
+-    :goto_1
+-    if-eqz p1, :cond_2
+-
+-    invoke-virtual {p1}, Landroid/content/pm/UserInfo;->isSecureFolder()Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_2
+-
+-    invoke-virtual {p1}, Landroid/content/pm/UserInfo;->isSdpNotSupportedSecureFolder()Z
+-
+-    move-result p0
+-
+-    if-nez p0, :cond_2
+-
+-    const/4 p0, 0x1
+-
+-    return p0
++    .locals 0
+ 
+-    :cond_2
+     const/4 p0, 0x0
+ 
+     return p0

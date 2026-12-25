@@ -1,18 +1,37 @@
 DECODE_APK "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk"
 
 LOG "- Enabling navigation bar type settings step"
-SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
-    "smali/S2/f.smali" "replace" \
-    "d(Landroid/content/Context;Z)Ljava/util/ArrayList;" \
-    "navigationbar_setting" \
-    "this_string_does_not_exist" \
-    > /dev/null
-SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
-    "smali/com/sec/android/app/SecSetupWizard/SecSetupWizardActivity.smali" "replace" \
-    "f(Ljava/lang/String;)Z" \
-    "navigationbar_setting" \
-    "this_string_does_not_exist" \
-    > /dev/null
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
+        "smali/I2/f.smali" "replace" \
+        "d(Landroid/content/Context;Z)Ljava/util/ArrayList;" \
+        "navigationbar_setting" \
+        "this_string_does_not_exist" \
+        > /dev/null
+    SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
+        "smali/com/sec/android/app/SecSetupWizard/SecSetupWizardActivity.smali" "replace" \
+        "e(Ljava/lang/String;)Z" \
+        "navigationbar_setting" \
+        "this_string_does_not_exist" \
+        > /dev/null
+    APPLY_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
+        "$MODPATH/SecSetupWizard_Global.apk/s23.patch"
+else
+    SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
+        "smali/S2/f.smali" "replace" \
+        "d(Landroid/content/Context;Z)Ljava/util/ArrayList;" \
+        "navigationbar_setting" \
+        "this_string_does_not_exist" \
+        > /dev/null
+    SMALI_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
+        "smali/com/sec/android/app/SecSetupWizard/SecSetupWizardActivity.smali" "replace" \
+        "f(Ljava/lang/String;)Z" \
+        "navigationbar_setting" \
+        "this_string_does_not_exist" \
+        > /dev/null
+    APPLY_PATCH "system" "system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk" \
+        "$MODPATH/SecSetupWizard_Global.apk/0001-Add-custom-disclaimer-page.patch"
+fi
 
 LOG "- Disabling Recommended apps step"
 EVAL "sed -i \"/omcagent/d\" \"$APKTOOL_DIR/system/priv-app/SecSetupWizard_Global/SecSetupWizard_Global.apk/res/values/arrays.xml\""

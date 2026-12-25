@@ -6,6 +6,7 @@
 source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
 
 FORCE=false
+export ROM_PATCH_REPORT=""
 BUILD_ROM=false
 BUILD_TARGET_FILES=true
 BUILD_FLASHABLE_ZIP=false
@@ -53,6 +54,9 @@ PREPARE_SCRIPT()
     while [[ "$#" != 0 ]]; do
         if [[ "$1" == "--force" ]] || [[ "$1" == "-f" ]]; then
             FORCE=true
+        elif [[ "$1" == "--check-patches" ]]; then
+            FORCE=true
+            ROM_PATCH_REPORT="${WORK_DIR%/*}/patch-failures.tsv"
         elif [[ "$1" == "--no-target-files" ]] || [[ "$1" == "-x" ]]; then
             BUILD_TARGET_FILES=false
             BUILD_FLASHABLE_ZIP=false
@@ -92,6 +96,7 @@ PRINT_BUILD_OUTCOME()
 PRINT_USAGE()
 {
     echo "Usage: make_rom [options]" >&2
+    echo " --check-patches : Recreate work dir and collect patch failures without packaging" >&2
     echo " -f, --force : Force ROM build" >&2
     echo " -x, --no-target-files : Do not build target-files zip" >&2
     echo " -z, --build-rom-zip : Build flashable zip" >&2
@@ -120,6 +125,11 @@ trap 'PRINT_BUILD_OUTCOME' EXIT
 trap 'echo' INT
 
 if $BUILD_ROM; then
+    if [[ -n "$SOURCE_FIRMWARE_VERSION" && -f "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted" &&
+            "$(cat "$FW_DIR/$SOURCE_FIRMWARE_PATH/.extracted")" != "$SOURCE_FIRMWARE_VERSION" ]]; then
+        LOGE "Wrong donor version. Prepare and extract $SOURCE_FIRMWARE_VERSION first"
+        exit 1
+    fi
     [ -d "$APKTOOL_DIR" ] && rm -rf "$APKTOOL_DIR"
     [ -f "$WORK_DIR/.completed" ] && rm -f "$WORK_DIR/.completed"
 
@@ -137,6 +147,10 @@ if $BUILD_ROM; then
     LOG_STEP_IN true "Creating work dir"
     "$SRC_DIR/scripts/internal/create_work_dir.sh" || exit 1
     LOG_STEP_OUT
+
+    if [[ -n "$ROM_PATCH_REPORT" ]]; then
+        : > "$ROM_PATCH_REPORT" || exit 1
+    fi
 
     if [ -d "$SRC_DIR/platform/$TARGET_PLATFORM/patches" ]; then
         LOG_STEP_IN true "Applying platform patches"
@@ -158,6 +172,16 @@ if $BUILD_ROM; then
         LOG_STEP_IN true "Applying ROM mods"
         "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/unica/mods" || exit 1
         LOG_STEP_OUT
+    fi
+
+    if [[ -n "$ROM_PATCH_REPORT" ]]; then
+        trap - EXIT
+        LOG "Patch scan finished. No package was built."
+        if [[ -s "$ROM_PATCH_REPORT" ]]; then
+            LOGE "$(wc -l < "$ROM_PATCH_REPORT") failures recorded in $ROM_PATCH_REPORT"
+            exit 1
+        fi
+        exit 0
     fi
 
     BUILD_APKS

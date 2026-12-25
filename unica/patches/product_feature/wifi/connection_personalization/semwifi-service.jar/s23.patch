@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Allow custom CONNECTION_PERSONALIZATION on S23 donor
+
+---
+
+diff --git a/smali/com/samsung/android/server/wifi/SemWifiInjector.smali b/smali/com/samsung/android/server/wifi/SemWifiInjector.smali
+index 3f2544f..31d50f7 100644
+--- a/smali/com/samsung/android/server/wifi/SemWifiInjector.smali
++++ b/smali/com/samsung/android/server/wifi/SemWifiInjector.smali
+@@ -1866,7 +1866,7 @@
+ 
+     iput-object v0, v4, Lcom/samsung/android/server/wifi/SemWifiInjector;->mWifiCoexManager:Lcom/samsung/android/server/wifi/SemWifiCoexManager;
+ 
+-    const-string v0, "2"
++    const-string v0, "CONFIG_CONNECTION_PERSONALIZATION"
+ 
+     invoke-static {v0}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+ 

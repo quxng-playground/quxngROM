@@ -25,3 +25,10 @@ SMALI_PATCH "system" "system/framework/services.jar" \
     '<clinit>()V' \
     'ro.product.model' \
     'ro.product.vendor.model'
+
+# Keep the mismatch in logcat. The S23 compiler changed the dialog runnable's constructor.
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/framework/services.jar" "$MODPATH/mismatch/s23.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" "$MODPATH/mismatch/0001-Disable-vendor-mismatch-warning.patch"
+fi

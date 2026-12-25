@@ -1,0 +1,418 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Allow all apps in Dual Messenger on S23 donor
+
+---
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index c1f7a87..6b8e01b 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -59,6 +59,11 @@
+                 <action android:name="android.intent.action.LOCALE_CHANGED"/>
+                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+             </intent-filter>
++            <intent-filter android:priority="1000">
++                <action android:name="android.intent.action.PACKAGE_ADDED"/>
++                <action android:name="android.intent.action.PACKAGE_REMOVED"/>
++                <data android:scheme="package"/>
++            </intent-filter>
+         </receiver>
+         <receiver android:enabled="true" android:exported="true" android:name="com.samsung.android.da.daagent.receiver.DualAppBackupAndRestoreReceiver" android:permission="com.wssnps.permission.COM_WSSNPS">
+             <intent-filter android:priority="1000">
+diff --git a/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali b/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali
+index b0c03f8..1c88b4c 100644
+--- a/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali
++++ b/smali/com/samsung/android/da/daagent/provider/DualAppProvider.smali
+@@ -519,39 +519,6 @@
+     invoke-direct {p0, p2, p4}, Landroid/database/MatrixCursor;-><init>([Ljava/lang/String;I)V
+ 
+     sget-object p1, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->DUAL_APP_WHITELIST_PACKAGES:[Ljava/lang/String;
+-
+-    sget-object p2, Lcom/samsung/android/da/daagent/utils/DAUtility;->mSalesCode:Ljava/lang/String;
+-
+-    if-eqz p2, :cond_d
+-
+-    sget-object p3, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->CHINA_SALES_CODES:[Ljava/lang/String;
+-
+-    array-length p4, p3
+-
+-    move p5, v0
+-
+-    :goto_8
+-    if-ge p5, p4, :cond_d
+-
+-    aget-object v1, p3, p5
+-
+-    invoke-virtual {v1, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_c
+-
+-    sget-object p1, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->DUAL_APP_WHITELIST_PACKAGES_FOR_CHINA:[Ljava/lang/String;
+-
+-    goto :goto_9
+-
+-    :cond_c
+-    add-int/lit8 p5, p5, 0x1
+-
+-    goto :goto_8
+-
+-    :cond_d
+-    :goto_9
+     array-length p2, p1
+ 
+     :goto_a
+diff --git a/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali b/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali
+index 3e1c1de..d9f8fa9 100644
+--- a/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali
++++ b/smali/com/samsung/android/da/daagent/provider/WhiteListApps.smali
+@@ -1,181 +1,136 @@
+ .class public abstract Lcom/samsung/android/da/daagent/provider/WhiteListApps;
+ .super Ljava/lang/Object;
+-.source "qb/114542937 b67a8c5e95da9ebfb1daa22d005832be120388661df620816895cd1652762e29"
++.source "SourceFile"
+ 
+ 
+ # static fields
+-.field public static final CHINA_SALES_CODES:[Ljava/lang/String;
++.field public static DUAL_APP_WHITELIST_PACKAGES:[Ljava/lang/String;
+ 
+-.field public static final DUAL_APP_WHITELIST_PACKAGES:[Ljava/lang/String;
+-
+-.field public static final DUAL_APP_WHITELIST_PACKAGES_FOR_CHINA:[Ljava/lang/String;
++.field public static sAppsListCount:I
+ 
+ 
+ # direct methods
+-.method static constructor <clinit>()V
+-    .locals 20
+-
+-    const-string v0, "Y29tLmZhY2Vib29rLmthdGFuYQ=="
+-
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    const-string v0, "Y29tLndoYXRzYXBw"
+-
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    const-string v0, "Y29tLmZhY2Vib29rLm9yY2E="
+-
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    const-string v0, "Y29tLnRlbmNlbnQubW9iaWxlcXE="
+-
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v4
+-
+-    const-string v0, "Y29tLnRlbmNlbnQubW9iaWxlcXFp"
+-
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v5
++.method public static refreshWhiteList(Landroid/content/Context;)V
++    .locals 7
+ 
+-    const-string v0, "Y29tLnRlbmNlbnQubW0="
++    new-instance v0, Ljava/util/ArrayList;
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+ 
+-    move-result-object v6
++    new-instance v1, Landroid/content/Intent;
+ 
+-    const-string v0, "Y29tLnNreXBlLnJhaWRlcg=="
++    const-string v2, "android.intent.action.MAIN"
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    const/4 v3, 0x0
+ 
+-    move-result-object v8
++    invoke-direct {v1, v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+ 
+-    const-string v0, "Y29tLnZpYmVyLnZvaXA="
++    const-string v2, "android.intent.category.LAUNCHER"
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    invoke-virtual {v1, v2}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+ 
+-    move-result-object v9
++    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+ 
+-    const-string v0, "anAubmF2ZXIubGluZS5hbmRyb2lk"
+-
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object p0
+ 
+-    move-result-object v10
++    const/16 v2, 0x80
+ 
+-    const-string v0, "Y29tLmJibQ=="
++    invoke-virtual {p0, v1, v2}, Landroid/content/pm/PackageManager;->queryIntentActivities(Landroid/content/Intent;I)Ljava/util/List;
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v1
+ 
+-    move-result-object v11
++    invoke-interface {v1}, Ljava/util/List;->size()I
+ 
+-    const-string v0, "b3JnLnRlbGVncmFtLm1lc3Nlbmdlcg=="
++    move-result v2
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    sget v3, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->sAppsListCount:I
+ 
+-    move-result-object v12
++    if-ne v2, v3, :cond_0
+ 
+-    const-string v0, "Y29tLmtha2FvLnRhbGs="
++    return-void
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    :cond_0
++    sput v2, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->sAppsListCount:I
+ 
+-    move-result-object v13
++    new-instance v2, Landroid/content/pm/ResolveInfo$DisplayNameComparator;
+ 
+-    const-string v0, "Y29tLmJzYi5oaWtl"
++    invoke-direct {v2, p0}, Landroid/content/pm/ResolveInfo$DisplayNameComparator;-><init>(Landroid/content/pm/PackageManager;)V
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    invoke-interface {v1, v2}, Ljava/util/List;->sort(Ljava/util/Comparator;)V
+ 
+-    move-result-object v14
++    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+ 
+-    const-string v0, "Y29tLmljcS5tb2JpbGUuY2xpZW50"
++    move-result-object p0
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    :cond_1
++    :goto_0
++    invoke-interface {p0}, Ljava/util/Iterator;->hasNext()Z
+ 
+-    move-result-object v15
++    move-result v1
+ 
+-    const-string v0, "Y29tLnlhaG9vLm1vYmlsZS5jbGllbnQuYW5kcm9pZC5pbQ=="
++    const/4 v2, 0x0
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    if-eqz v1, :cond_4
+ 
+-    move-result-object v16
++    invoke-interface {p0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+ 
+-    const-string v0, "Y29tLnppbmcuemFsbw=="
++    move-result-object v1
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    check-cast v1, Landroid/content/pm/ResolveInfo;
+ 
+-    move-result-object v17
++    iget-object v1, v1, Landroid/content/pm/ResolveInfo;->activityInfo:Landroid/content/pm/ActivityInfo;
+ 
+-    const-string v0, "Y29tLnNuYXBjaGF0LmFuZHJvaWQ="
++    iget-object v1, v1, Landroid/content/pm/ActivityInfo;->applicationInfo:Landroid/content/pm/ApplicationInfo;
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    iget v3, v1, Landroid/content/pm/ApplicationInfo;->flags:I
+ 
+-    move-result-object v18
++    and-int/lit16 v3, v3, 0x81
+ 
+-    const-string v0, "Y29tLnNpbmEud2VpYm8="
++    const/4 v4, 0x1
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    if-nez v3, :cond_2
+ 
+-    move-result-object v7
++    move v3, v4
+ 
+-    const-string v0, "a2lrLmFuZHJvaWQ="
++    goto :goto_1
+ 
+-    invoke-static {v0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->decodeString(Ljava/lang/String;)Ljava/lang/String;
++    :cond_2
++    move v3, v2
+ 
+-    move-result-object v19
++    :goto_1
++    iget-object v5, v1, Landroid/content/pm/ApplicationInfo;->metaData:Landroid/os/Bundle;
+ 
+-    filled-new-array/range {v1 .. v19}, [Ljava/lang/String;
++    if-eqz v5, :cond_3
+ 
+-    move-result-object v0
++    const-string v6, "com.samsung.android.multiuser.install_only_owner"
+ 
+-    sput-object v0, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->DUAL_APP_WHITELIST_PACKAGES:[Ljava/lang/String;
++    invoke-virtual {v5, v6, v2}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;Z)Z
+ 
+-    filled-new-array {v6, v4, v7}, [Ljava/lang/String;
++    move-result v5
+ 
+-    move-result-object v0
++    if-eqz v5, :cond_3
+ 
+-    sput-object v0, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->DUAL_APP_WHITELIST_PACKAGES_FOR_CHINA:[Ljava/lang/String;
++    move v2, v4
+ 
+-    const-string v5, "CHU"
++    :cond_3
++    if-eqz v3, :cond_1
+ 
+-    const-string v6, "CHC"
++    if-nez v2, :cond_1
+ 
+-    const-string v1, "CHN"
++    iget-object v1, v1, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
+ 
+-    const-string v2, "CHM"
++    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+ 
+-    const-string v3, "CBK"
++    goto :goto_0
+ 
+-    const-string v4, "CTC"
++    :cond_4
++    new-array p0, v2, [Ljava/lang/String;
+ 
+-    filled-new-array/range {v1 .. v6}, [Ljava/lang/String;
++    invoke-interface {v0, p0}, Ljava/util/List;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
+ 
+-    move-result-object v0
++    check-cast p0, [Ljava/lang/String;
+ 
+-    sput-object v0, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->CHINA_SALES_CODES:[Ljava/lang/String;
++    sput-object p0, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->DUAL_APP_WHITELIST_PACKAGES:[Ljava/lang/String;
+ 
+     return-void
+ .end method
+-
+-.method public static decodeString(Ljava/lang/String;)Ljava/lang/String;
+-    .locals 2
+-
+-    const/4 v0, 0x0
+-
+-    invoke-static {p0, v0}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B
+-
+-    move-result-object p0
+-
+-    new-instance v0, Ljava/lang/String;
+-
+-    sget-object v1, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
+-
+-    invoke-direct {v0, p0, v1}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+-
+-    return-object v0
+-.end method
+diff --git a/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali b/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali
+index c1443e3..0bd89c4 100644
+--- a/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali
++++ b/smali/com/samsung/android/da/daagent/receiver/DualAppIntentReceiver.smali
+@@ -327,6 +327,8 @@
+ 
+     invoke-static {v2}, Lcom/samsung/android/da/daagent/service/SendSaLogService;->schedule(Landroid/content/Context;)V
+ 
++    invoke-static {v2}, Lcom/samsung/android/da/daagent/utils/DAUtility;->updateWhitelistAppsInSystemServer(Landroid/content/Context;)V
++
+     invoke-static {}, Lcom/samsung/android/da/daagent/utils/DAUtility;->getDualAppProfileId()I
+ 
+     move-result v5
+@@ -698,8 +700,6 @@
+     goto :goto_e
+ 
+     :cond_12
+-    invoke-static {v2}, Lcom/samsung/android/da/daagent/utils/DAUtility;->updateWhitelistAppsInSystemServer(Landroid/content/Context;)V
+-
+     new-instance v1, Landroid/os/Bundle;
+ 
+     invoke-direct {v1}, Landroid/os/Bundle;-><init>()V
+@@ -1256,8 +1256,25 @@
+ 
+     move-result v0
+ 
++    if-nez v0, :cond_unica_da_upd
++
++    const-string v0, "android.intent.action.PACKAGE_ADDED"
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_unica_da_upd
++
++    const-string v0, "android.intent.action.PACKAGE_REMOVED"
++
++    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
+     if-eqz v0, :cond_23
+ 
++    :cond_unica_da_upd
+     invoke-static {v2}, Lcom/samsung/android/da/daagent/utils/DAUtility;->updateWhitelistAppsInSystemServer(Landroid/content/Context;)V
+ 
+     :cond_23
+diff --git a/smali/com/samsung/android/da/daagent/utils/DAUtility.smali b/smali/com/samsung/android/da/daagent/utils/DAUtility.smali
+index db08227..16b95ed 100644
+--- a/smali/com/samsung/android/da/daagent/utils/DAUtility.smali
++++ b/smali/com/samsung/android/da/daagent/utils/DAUtility.smali
+@@ -1947,42 +1947,11 @@
+ 
+     invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+ 
++    invoke-static {p0}, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->refreshWhiteList(Landroid/content/Context;)V
++
+     sget-object v2, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->DUAL_APP_WHITELIST_PACKAGES:[Ljava/lang/String;
+ 
+     const/4 v3, 0x0
+-
+-    sget-object v4, Lcom/samsung/android/da/daagent/utils/DAUtility;->mSalesCode:Ljava/lang/String;
+-
+-    if-eqz v4, :cond_1
+-
+-    sget-object v5, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->CHINA_SALES_CODES:[Ljava/lang/String;
+-
+-    array-length v6, v5
+-
+-    move v7, v3
+-
+-    :goto_0
+-    if-ge v7, v6, :cond_1
+-
+-    aget-object v8, v5, v7
+-
+-    invoke-virtual {v8, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v8
+-
+-    if-eqz v8, :cond_0
+-
+-    sget-object v2, Lcom/samsung/android/da/daagent/provider/WhiteListApps;->DUAL_APP_WHITELIST_PACKAGES_FOR_CHINA:[Ljava/lang/String;
+-
+-    goto :goto_1
+-
+-    :cond_0
+-    add-int/lit8 v7, v7, 0x1
+-
+-    goto :goto_0
+-
+-    :cond_1
+-    :goto_1
+     array-length v4, v2
+ 
+     move v5, v3

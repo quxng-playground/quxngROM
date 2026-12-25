@@ -1,0 +1,217 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Add UN1CA settings hooks to services.jar on S23 donor
+
+---
+
+diff --git a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+index ed1e8fc..48025bc 100644
+--- a/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
++++ b/smali_classes2/com/android/server/pm/InstallPackageHelper.smali
+@@ -15653,6 +15653,27 @@
+     goto :goto_11
+ 
+     :cond_16
++    iget-object v0, v1, Lcom/android/server/pm/InstallPackageHelper;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v17, "unica_allow_sdkbypass"
++
++    move-object/from16 v15, v17
++
++    invoke-static {v0, v15, v8}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-eqz v0, :cond_unica_sdk
++
++    const/4 v0, 0x1
++
++    goto :goto_11
++
++    :cond_unica_sdk
+     move v0, v8
+ 
+     :goto_11
+diff --git a/smali_classes2/com/android/server/pm/PackageManagerService.smali b/smali_classes2/com/android/server/pm/PackageManagerService.smali
+index 50cc03d..1c84284 100644
+--- a/smali_classes2/com/android/server/pm/PackageManagerService.smali
++++ b/smali_classes2/com/android/server/pm/PackageManagerService.smali
+@@ -22738,6 +22738,22 @@
+ 
+     if-nez v0, :cond_b
+ 
++    iget-object v0, v2, Lcom/android/server/pm/InstallPackageHelper;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v3, "unica_allow_downgrade"
++
++    const/4 v4, 0x0
++
++    invoke-static {v0, v3, v4}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-nez v0, :cond_b
++
+     :try_start_3
+     invoke-interface {v14}, Lcom/android/server/pm/pkg/AndroidPackage;->getLongVersionCode()J
+ 
+diff --git a/smali_classes2/com/android/server/wm/ScreenRecordingCallbackController.smali b/smali_classes2/com/android/server/wm/ScreenRecordingCallbackController.smali
+index 9964085..fd5b1e4 100644
+--- a/smali_classes2/com/android/server/wm/ScreenRecordingCallbackController.smali
++++ b/smali_classes2/com/android/server/wm/ScreenRecordingCallbackController.smali
+@@ -47,6 +47,27 @@
+ .method public final dispatchCallbacks(Landroid/util/ArraySet;Z)V
+     .locals 5
+ 
++    iget-object v0, p0, Lcom/android/server/wm/ScreenRecordingCallbackController;->mWms:Lcom/android/server/wm/WindowManagerService;
++
++    iget-object v0, v0, Lcom/android/server/wm/WindowManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "unica_ss_detection"
++
++    const/4 v2, 0x0
++
++    invoke-static {v0, v1, v2}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-eqz v0, :cond_unica_srcc
++
++    const/4 p2, 0x0
++
++    :cond_unica_srcc
+     invoke-virtual {p1}, Landroid/util/ArraySet;->isEmpty()Z
+ 
+     move-result v0
+diff --git a/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali b/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali
+index 25d44c8..b841497 100644
+--- a/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali
++++ b/smali_classes2/com/android/server/wm/WindowManagerService$SettingsObserver.smali
+@@ -95,9 +95,9 @@
+ 
+     move-result-object v7
+ 
+-    const-string/jumbo v8, "disable_secure_windows"
++    const-string/jumbo v8, "unica_secure_ss"
+ 
+-    invoke-static {v8}, Landroid/provider/Settings$Secure;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
++    invoke-static {v8}, Landroid/provider/Settings$System;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+ 
+     move-result-object v8
+ 
+@@ -1396,20 +1396,8 @@
+ .method public final updateDisableSecureWindows()V
+     .locals 3
+ 
+-    const-string/jumbo v0, "ro.debuggable"
+-
+     const/4 v1, 0x0
+ 
+-    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_0
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    :try_start_0
+     iget-object v0, p0, Lcom/android/server/wm/WindowManagerService$SettingsObserver;->this$0:Lcom/android/server/wm/WindowManagerService;
+ 
+     iget-object v0, v0, Lcom/android/server/wm/WindowManagerService;->mContext:Landroid/content/Context;
+@@ -1418,19 +1406,16 @@
+ 
+     move-result-object v0
+ 
+-    const-string/jumbo v2, "disable_secure_windows"
++    const-string/jumbo v2, "unica_secure_ss"
+ 
+-    invoke-static {v0, v2, v1}, Landroid/provider/Settings$Secure;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++    invoke-static {v0, v2, v1}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+ 
+     move-result v0
+-    :try_end_0
+-    .catch Landroid/provider/Settings$SettingNotFoundException; {:try_start_0 .. :try_end_0} :catch_0
+ 
+     if-eqz v0, :cond_1
+ 
+     const/4 v1, 0x1
+ 
+-    :catch_0
+     :cond_1
+     iget-object v0, p0, Lcom/android/server/wm/WindowManagerService$SettingsObserver;->this$0:Lcom/android/server/wm/WindowManagerService;
+ 
+diff --git a/smali_classes2/com/android/server/wm/WindowManagerService.smali b/smali_classes2/com/android/server/wm/WindowManagerService.smali
+index 764850d..d653d52 100644
+--- a/smali_classes2/com/android/server/wm/WindowManagerService.smali
++++ b/smali_classes2/com/android/server/wm/WindowManagerService.smali
+@@ -22867,6 +22867,29 @@
+ 
+     if-eqz v0, :cond_1
+ 
++    iget-object v0, p0, Lcom/android/server/wm/WindowManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "unica_ss_detection"
++
++    const/4 v3, 0x0
++
++    invoke-static {v0, v1, v3}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v0
++
++    if-eqz v0, :cond_unica_nsl
++
++    invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
++
++    move-result-object p0
++
++    return-object p0
++
++    :cond_unica_nsl
+     iget-object v0, p0, Lcom/android/server/wm/WindowManagerService;->mGlobalLock:Lcom/android/server/wm/WindowManagerGlobalLock;
+ 
+     invoke-static {}, Lcom/android/server/wm/WindowManagerService;->boostPriorityForLockedSection()V
+@@ -26774,6 +26797,25 @@
+ 
+     invoke-virtual {p0}, Landroid/view/IWindowManager$Stub;->registerScreenRecordingCallback_enforcePermission()V
+ 
++    const/4 v1, 0x0
++
++    iget-object v2, p0, Lcom/android/server/wm/WindowManagerService;->mContext:Landroid/content/Context;
++
++    invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v2
++
++    const-string v3, "unica_ss_detection"
++
++    invoke-static {v2, v3, v1}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
++
++    move-result v2
++
++    if-eqz v2, :cond_unica_ss
++
++    return v1
++
++    :cond_unica_ss
+     iget-object p0, p0, Lcom/android/server/wm/WindowManagerService;->mScreenRecordingCallbackController:Lcom/android/server/wm/ScreenRecordingCallbackController;
+ 
+     iget-object v0, p0, Lcom/android/server/wm/ScreenRecordingCallbackController;->mWms:Lcom/android/server/wm/WindowManagerService;

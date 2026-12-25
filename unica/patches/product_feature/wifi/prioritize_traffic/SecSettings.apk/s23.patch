@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Disable MOBILEAP_PRIORITIZE_TRAFFIC on S23 donor
+
+---
+
+diff --git a/smali_classes2/com/samsung/android/settings/wifi/mobileap/smartpriority/WifiApSmartPrioritySwitchController.smali b/smali_classes2/com/samsung/android/settings/wifi/mobileap/smartpriority/WifiApSmartPrioritySwitchController.smali
+index 766ac34..191ccf9 100644
+--- a/smali_classes2/com/samsung/android/settings/wifi/mobileap/smartpriority/WifiApSmartPrioritySwitchController.smali
++++ b/smali_classes2/com/samsung/android/settings/wifi/mobileap/smartpriority/WifiApSmartPrioritySwitchController.smali
+@@ -49,19 +49,6 @@
+ .method public getAvailabilityStatus()I
+     .locals 0
+ 
+-    iget-object p0, p0, Lcom/samsung/android/settings/wifi/mobileap/smartpriority/WifiApSmartPrioritySwitchController;->mContext:Landroid/content/Context;
+-
+-    invoke-static {p0}, Lcom/samsung/android/settings/wifi/mobileap/utils/WifiApFeatureUtils;->isMobileDataUsageSupported(Landroid/content/Context;)Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_0
+-
+-    const/4 p0, 0x0
+-
+-    return p0
+-
+-    :cond_0
+     const/4 p0, 0x3
+ 
+     return p0
+diff --git a/smali_classes2/com/samsung/android/settings/wifi/mobileap/utils/WifiApFrameworkUtils.smali b/smali_classes2/com/samsung/android/settings/wifi/mobileap/utils/WifiApFrameworkUtils.smali
+index 1c9c317..e7ebb5c 100644
+--- a/smali_classes2/com/samsung/android/settings/wifi/mobileap/utils/WifiApFrameworkUtils.smali
++++ b/smali_classes2/com/samsung/android/settings/wifi/mobileap/utils/WifiApFrameworkUtils.smali
+@@ -820,47 +820,11 @@
+ .end method
+ 
+ .method public static isPrioritizeRealTimeTrafficOn(Landroid/content/Context;)Z
+-    .locals 3
+-
+-    invoke-static {p0}, Lcom/samsung/android/settings/wifi/mobileap/utils/WifiApFeatureUtils;->isMobileDataUsageSupported(Landroid/content/Context;)Z
+-
+-    move-result v0
+-
+-    const-string v1, "WifiApFrameworkUtils"
+-
+-    const/4 v2, 0x0
+-
+-    if-eqz v0, :cond_1
+-
+-    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+-
+-    move-result-object p0
+-
+-    const-string/jumbo v0, "wifi_ap_smart_priority_enable"
+-
+-    invoke-static {p0, v0, v2}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+-
+-    move-result p0
+-
+-    const/4 v0, 0x1
+-
+-    if-ne p0, v0, :cond_0
+-
+-    move v2, v0
+-
+-    :cond_0
+-    const-string p0, "Getting(DB) Prioritize Real-Time Traffic: "
+-
+-    invoke-static {p0, v1, v2}, Landroidx/apppickerview/widget/AbsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;Z)V
+-
+-    return v2
+-
+-    :cond_1
+-    const-string p0, "Prioritize Real- Time Traffic Not Supported."
++    .locals 0
+ 
+-    invoke-static {v1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++    const/4 p0, 0x0
+ 
+-    return v2
++    return p0
+ .end method
+ 
+ .method public static isWiFiStateDisablingOrDisabled(Landroid/content/Context;)Z

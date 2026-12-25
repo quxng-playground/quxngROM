@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Enable Smart View tile visibility settings on S23 donor
+
+---
+
+diff --git a/smali/com/android/systemui/QpRune.smali b/smali/com/android/systemui/QpRune.smali
+index 69acf00..a9204ce 100644
+--- a/smali/com/android/systemui/QpRune.smali
++++ b/smali/com/android/systemui/QpRune.smali
+@@ -422,17 +422,7 @@
+ 
+     sput-boolean v5, Lcom/android/systemui/QpRune;->QUICK_TILE_FLASHLIGHT_INTENSITY:Z
+ 
+-    invoke-static {}, Lcom/samsung/android/feature/SemCscFeature;->getInstance()Lcom/samsung/android/feature/SemCscFeature;
+-
+-    move-result-object v5
+-
+-    const-string v6, "CscFeature_Common_SupportZProjectFunctionInGlobal"
+-
+-    invoke-virtual {v5, v6, v3}, Lcom/samsung/android/feature/SemCscFeature;->getBoolean(Ljava/lang/String;Z)Z
+-
+-    move-result v5
+-
+-    sput-boolean v5, Lcom/android/systemui/QpRune;->QUICK_TILE_HIDE_FROM_BAR:Z
++    sput-boolean v2, Lcom/android/systemui/QpRune;->QUICK_TILE_HIDE_FROM_BAR:Z
+ 
+     sput-boolean v0, Lcom/android/systemui/QpRune;->QUICK_TILE_NO_ANIMATION:Z
+ 

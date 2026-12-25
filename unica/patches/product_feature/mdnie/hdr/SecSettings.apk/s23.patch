@@ -1,0 +1,747 @@
+Subject: [PATCH] Disable HDR video enhancer on S23 donor
+
+--- a/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureReset$1.smali
++++ b/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureReset$1.smali
+@@ -1239,79 +1239,6 @@
+ 
+     invoke-static {p0, v1, v5}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+ 
+-    const-string v1, "hdr_effect"
+-
+-    invoke-static {p0, v1, v4}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+-
+-    const-string v1, "DisplaySolution"
+-
+-    invoke-virtual {p1, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    check-cast v1, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;
+-
+-    invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object v6
+-
+-    const v7, 0x1070090
+-
+-    invoke-virtual {v6, v7}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+-
+-    move-result-object v6
+-
+-    invoke-virtual {p1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object v7
+-
+-    const v8, 0x1070076
+-
+-    invoke-virtual {v7, v8}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+-
+-    move-result-object v7
+-
+-    array-length v8, v6
+-
+-    array-length v9, v7
+-
+-    add-int/2addr v8, v9
+-
+-    new-array v9, v8, [Ljava/lang/String;
+-
+-    array-length v10, v7
+-
+-    invoke-static {v7, v4, v9, v4, v10}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+-
+-    array-length v7, v7
+-
+-    array-length v10, v6
+-
+-    invoke-static {v6, v4, v9, v7, v10}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+-
+-    move v6, v4
+-
+-    :goto_17
+-    if-ge v6, v8, :cond_2f
+-
+-    aget-object v7, v9, v6
+-
+-    invoke-virtual {v1, v7}, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;->getVideoEnhancerSettingState(Ljava/lang/String;)I
+-
+-    move-result v7
+-
+-    if-nez v7, :cond_2e
+-
+-    aget-object v7, v9, v6
+-
+-    invoke-virtual {v1, v7, v5}, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;->setVideoEnhancerSettingState(Ljava/lang/String;I)V
+-
+-    :cond_2e
+-    add-int/lit8 v6, v6, 0x1
+-
+-    goto :goto_17
+-
+-    :cond_2f
+     invoke-virtual {v3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
+     move-result v1
+--- a/smali_classes2/com/samsung/android/settings/usefulfeature/videoenhancer/SecBrightenUpVideoPreferenceController.smali
++++ b/smali_classes2/com/samsung/android/settings/usefulfeature/videoenhancer/SecBrightenUpVideoPreferenceController.smali
+@@ -138,20 +138,7 @@
+ .method public getAvailabilityStatus()I
+     .locals 0
+ 
+-    iget-object p0, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
+-
+-    invoke-static {p0}, Lcom/samsung/android/settings/usefulfeature/UsefulfeatureUtils;->isVideoBrightnessMenuDisabled(Landroid/content/Context;)Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_0
+-
+-    const/4 p0, 0x5
+-
+-    return p0
+-
+-    :cond_0
+-    const/4 p0, 0x0
++    const/4 p0, 0x3
+ 
+     return p0
+ .end method
+--- a/smali_classes2/com/samsung/android/settings/usefulfeature/videoenhancer/VideoEnhancerPreferenceController.smali
++++ b/smali_classes2/com/samsung/android/settings/usefulfeature/videoenhancer/VideoEnhancerPreferenceController.smali
+@@ -140,20 +140,7 @@
+ .method public getAvailabilityStatus()I
+     .locals 0
+ 
+-    iget-object p0, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
+-
+-    invoke-static {p0}, Lcom/samsung/android/settings/usefulfeature/UsefulfeatureUtils;->isVideoBrightnessMenuDisabled(Landroid/content/Context;)Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_0
+-
+-    const/4 p0, 0x5
+-
+-    return p0
+-
+-    :cond_0
+-    const/4 p0, 0x0
++    const/4 p0, 0x3
+ 
+     return p0
+ .end method
+--- a/smali_classes5/com/samsung/android/settings/eternal/provider/items/AdvancedFeatureItem.smali
++++ b/smali_classes5/com/samsung/android/settings/eternal/provider/items/AdvancedFeatureItem.smali
+@@ -246,22 +246,6 @@
+ 
+     goto/16 :goto_1
+ 
+-    :sswitch_a
+-    const-string p0, "/Settings/Advanced/VideoEnhancerSwitch"
+-
+-    invoke-virtual {p2, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result p0
+-
+-    if-nez p0, :cond_a
+-
+-    goto/16 :goto_0
+-
+-    :cond_a
+-    const/16 p0, 0x24
+-
+-    goto/16 :goto_1
+-
+     :sswitch_b
+     const-string p0, "/Settings/Advanced/XcoverKeyPtt"
+ 
+@@ -499,22 +483,6 @@
+ 
+     :cond_19
+     const/16 p0, 0x15
+-
+-    goto/16 :goto_1
+-
+-    :sswitch_1a
+-    const-string p0, "/Settings/Advanced/VideoEnhancerApp"
+-
+-    invoke-virtual {p2, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result p0
+-
+-    if-nez p0, :cond_1a
+-
+-    goto/16 :goto_0
+-
+-    :cond_1a
+-    const/16 p0, 0x14
+ 
+     goto/16 :goto_1
+ 
+@@ -1628,7 +1596,6 @@
+         -0x40b24cf5 -> :sswitch_1d
+         -0x3e758e70 -> :sswitch_1c
+         -0x2f96d07d -> :sswitch_1b
+-        -0x2878e78e -> :sswitch_1a
+         -0x1a930666 -> :sswitch_19
+         -0x87140b2 -> :sswitch_18
+         -0x2fa7e25 -> :sswitch_17
+@@ -1644,7 +1611,6 @@
+         0x3dc362df -> :sswitch_d
+         0x420fccdb -> :sswitch_c
+         0x4c956320 -> :sswitch_b
+-        0x514e2b43 -> :sswitch_a
+         0x58736f89 -> :sswitch_9
+         0x5e66d1ce -> :sswitch_8
+         0x630e1b2f -> :sswitch_7
+@@ -2451,43 +2417,6 @@
+ 
+     return-object v6
+ 
+-    :sswitch_c
+-    const-string v0, "/Settings/Advanced/VideoEnhancerSwitch"
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_0
+-
+-    const-string v0, "hdr_effect"
+-
+-    const/4 v3, 0x0
+-
+-    invoke-static {v7, v0, v3}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+-
+-    move-result v0
+-
+-    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v6, v1}, Lcom/samsung/android/lib/episode/Scene$Builder;->setValue(Ljava/lang/Object;)Lcom/samsung/android/lib/episode/Scene$Builder;
+-
+-    if-nez v0, :cond_13
+-
+-    const/4 v3, 0x1
+-
+-    goto :goto_d
+-
+-    :cond_13
+-    const/4 v3, 0x0
+-
+-    :goto_d
+-    invoke-virtual {v6, v3}, Lcom/samsung/android/lib/episode/Scene$Builder;->setDefault(Z)Lcom/samsung/android/lib/episode/Scene$Builder;
+-
+-    return-object v6
+-
+     :sswitch_d
+     const-string v3, "/Settings/Advanced/XcoverKeyPtt"
+ 
+@@ -3279,32 +3208,6 @@
+ 
+     :goto_1e
+     invoke-virtual {v6, v3}, Lcom/samsung/android/lib/episode/Scene$Builder;->setDefault(Z)Lcom/samsung/android/lib/episode/Scene$Builder;
+-
+-    return-object v6
+-
+-    :sswitch_1d
+-    const-string v3, "/Settings/Advanced/VideoEnhancerApp"
+-
+-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v3
+-
+-    if-eqz v3, :cond_0
+-
+-    invoke-static {v0}, Lcom/samsung/android/settings/usefulfeature/UsefulfeatureUtils;->getVideoEnhanceAppInfo(Landroid/content/Context;)Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    if-eqz v0, :cond_2b
+-
+-    invoke-virtual {v6, v0}, Lcom/samsung/android/lib/episode/Scene$Builder;->setValue(Ljava/lang/Object;)Lcom/samsung/android/lib/episode/Scene$Builder;
+-
+-    return-object v6
+-
+-    :cond_2b
+-    move-object/from16 v3, v28
+-
+-    invoke-static {v2, v3}, Lcom/samsung/android/settings/Log;->d(Ljava/lang/String;Ljava/lang/String;)V
+ 
+     return-object v6
+ 
+@@ -4531,7 +4434,6 @@
+         -0x3e758e70 -> :sswitch_20
+         -0x2f96d07d -> :sswitch_1f
+         -0x2a681bc5 -> :sswitch_1e
+-        -0x2878e78e -> :sswitch_1d
+         -0x1a930666 -> :sswitch_1c
+         -0x87140b2 -> :sswitch_1b
+         -0x2fa7e25 -> :sswitch_1a
+@@ -4548,7 +4450,6 @@
+         0x420fccdb -> :sswitch_f
+         0x45451270 -> :sswitch_e
+         0x4c956320 -> :sswitch_d
+-        0x514e2b43 -> :sswitch_c
+         0x58736f89 -> :sswitch_b
+         0x5e66d1ce -> :sswitch_a
+         0x630e1b2f -> :sswitch_9
+@@ -5379,29 +5280,6 @@
+ 
+     goto/16 :goto_f
+ 
+-    :sswitch_c
+-    const-string v0, "/Settings/Advanced/VideoEnhancerSwitch"
+-
+-    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v0
+-
+-    if-eqz v0, :cond_3d
+-
+-    const-string v0, "hdr_effect"
+-
+-    invoke-static {v8}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+-
+-    move-result v1
+-
+-    invoke-static {v7, v0, v1}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+-
+-    goto/16 :goto_f
+-
+     :sswitch_d
+     const-string v2, "/Settings/Advanced/XcoverKeyPtt"
+ 
+@@ -6070,19 +5948,6 @@
+     sget-object v1, Lcom/samsung/android/lib/episode/SceneResult$ErrorType;->NOT_SUPPORTED:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
+ 
+     invoke-virtual {v0, v1}, Lcom/samsung/android/lib/episode/SceneResult$Builder;->setErrorType(Lcom/samsung/android/lib/episode/SceneResult$ErrorType;)Lcom/samsung/android/lib/episode/SceneResult$Builder;
+-
+-    goto/16 :goto_f
+-
+-    :sswitch_1e
+-    const-string v2, "/Settings/Advanced/VideoEnhancerApp"
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_3d
+-
+-    invoke-static {v0, v8}, Lcom/samsung/android/settings/usefulfeature/UsefulfeatureUtils;->setVideoEnhanceAppInfo(Landroid/content/Context;Ljava/lang/String;)V
+ 
+     goto/16 :goto_f
+ 
+@@ -7303,7 +7168,6 @@
+         -0x3e758e70 -> :sswitch_21
+         -0x2f96d07d -> :sswitch_20
+         -0x2a681bc5 -> :sswitch_1f
+-        -0x2878e78e -> :sswitch_1e
+         -0x1a930666 -> :sswitch_1d
+         -0x87140b2 -> :sswitch_1c
+         -0x690cafe -> :sswitch_1b
+@@ -7321,7 +7185,6 @@
+         0x420fccdb -> :sswitch_f
+         0x45451270 -> :sswitch_e
+         0x4c956320 -> :sswitch_d
+-        0x514e2b43 -> :sswitch_c
+         0x58736f89 -> :sswitch_b
+         0x5e66d1ce -> :sswitch_a
+         0x630e1b2f -> :sswitch_9
+--- a/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureUtils.smali
++++ b/smali_classes2/com/samsung/android/settings/usefulfeature/UsefulfeatureUtils.smali
+@@ -1174,160 +1174,6 @@
+     invoke-static {v0, p0}, Landroid/util/Log;->secD(Ljava/lang/String;Ljava/lang/String;)I
+ 
+     return v1
+-.end method
+-
+-.method public static getVideoEnhanceAppInfo(Landroid/content/Context;)Ljava/lang/String;
+-    .locals 9
+-
+-    const-string v0, "DisplaySolution"
+-
+-    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    check-cast v0, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;
+-
+-    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object v1
+-
+-    const v2, 0x1070090
+-
+-    invoke-virtual {v1, v2}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object p0
+-
+-    const v2, 0x1070076
+-
+-    invoke-virtual {p0, v2}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    array-length v2, v1
+-
+-    array-length v3, p0
+-
+-    add-int/2addr v2, v3
+-
+-    new-array v3, v2, [Ljava/lang/String;
+-
+-    array-length v4, p0
+-
+-    const/4 v5, 0x0
+-
+-    invoke-static {p0, v5, v3, v5, v4}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+-
+-    array-length p0, p0
+-
+-    array-length v4, v1
+-
+-    invoke-static {v1, v5, v3, p0, v4}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+-
+-    new-instance p0, Lorg/json/JSONObject;
+-
+-    invoke-direct {p0}, Lorg/json/JSONObject;-><init>()V
+-
+-    new-instance v1, Lorg/json/JSONArray;
+-
+-    invoke-direct {v1}, Lorg/json/JSONArray;-><init>()V
+-
+-    new-instance v4, Lorg/json/JSONArray;
+-
+-    invoke-direct {v4}, Lorg/json/JSONArray;-><init>()V
+-
+-    :goto_0
+-    if-ge v5, v2, :cond_2
+-
+-    aget-object v6, v3, v5
+-
+-    invoke-virtual {v0, v6}, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;->getVideoEnhancerSettingState(Ljava/lang/String;)I
+-
+-    move-result v7
+-
+-    if-nez v7, :cond_0
+-
+-    invoke-virtual {v1, v6}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+-
+-    goto :goto_1
+-
+-    :cond_0
+-    invoke-virtual {v0, v6}, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;->getVideoEnhancerSettingState(Ljava/lang/String;)I
+-
+-    move-result v7
+-
+-    const/4 v8, 0x1
+-
+-    if-ne v7, v8, :cond_1
+-
+-    invoke-virtual {v4, v6}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+-
+-    :cond_1
+-    :goto_1
+-    add-int/lit8 v5, v5, 0x1
+-
+-    goto :goto_0
+-
+-    :cond_2
+-    :try_start_0
+-    const-string v0, "false_names"
+-
+-    invoke-virtual {p0, v0, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+-
+-    const-string/jumbo v0, "true_names"
+-
+-    invoke-virtual {p0, v0, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+-    :try_end_0
+-    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    goto :goto_2
+-
+-    :catch_0
+-    move-exception v0
+-
+-    new-instance v1, Ljava/lang/StringBuilder;
+-
+-    const-string v2, "Failed to put FrontScreenAppsInfo in json object. "
+-
+-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v0}, Lorg/json/JSONException;->getMessage()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    const-string v2, "UsefulfeatureUtils"
+-
+-    invoke-static {v2, v1}, Landroid/util/Log;->secD(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-virtual {v0}, Lorg/json/JSONException;->printStackTrace()V
+-
+-    :goto_2
+-    invoke-virtual {p0}, Lorg/json/JSONObject;->length()I
+-
+-    move-result v0
+-
+-    if-nez v0, :cond_3
+-
+-    const/4 p0, 0x0
+-
+-    goto :goto_3
+-
+-    :cond_3
+-    invoke-virtual {p0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+-
+-    move-result-object p0
+-
+-    :goto_3
+-    return-object p0
+ .end method
+ 
+ .method public static hasActiveKey()Z
+@@ -5632,228 +5478,6 @@
+     return p0
+ .end method
+ 
+-.method public static setVideoEnhanceAppInfo(Landroid/content/Context;Ljava/lang/String;)V
+-    .locals 6
+-
+-    const-string v0, "DisplaySolution"
+-
+-    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    check-cast v0, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;
+-
+-    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object v1
+-
+-    const v2, 0x1070090
+-
+-    invoke-virtual {v1, v2}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+-
+-    move-result-object v2
+-
+-    const v3, 0x1070076
+-
+-    invoke-virtual {v2, v3}, Landroid/content/res/Resources;->getStringArray(I)[Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    new-instance v3, Ljava/util/HashSet;
+-
+-    invoke-direct {v3}, Ljava/util/HashSet;-><init>()V
+-
+-    invoke-static {v1}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v3, v1}, Ljava/util/HashSet;->addAll(Ljava/util/Collection;)Z
+-
+-    invoke-static {v2}, Ljava/util/Arrays;->asList([Ljava/lang/Object;)Ljava/util/List;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v3, v1}, Ljava/util/HashSet;->addAll(Ljava/util/Collection;)Z
+-
+-    :try_start_0
+-    new-instance v1, Lorg/json/JSONObject;
+-
+-    invoke-direct {v1, p1}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+-
+-    const-string v2, "false_names"
+-
+-    invoke-virtual {v1, v2}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+-
+-    move-result-object v1
+-
+-    const/4 v2, 0x0
+-
+-    move v4, v2
+-
+-    :goto_0
+-    invoke-virtual {v1}, Lorg/json/JSONArray;->length()I
+-
+-    move-result v5
+-
+-    if-ge v4, v5, :cond_1
+-
+-    invoke-virtual {v1, v4}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
+-
+-    move-result-object v5
+-
+-    invoke-virtual {v5}, Ljava/lang/Object;->toString()Ljava/lang/String;
+-
+-    move-result-object v5
+-
+-    invoke-virtual {v3, v5}, Ljava/util/HashSet;->contains(Ljava/lang/Object;)Z
+-
+-    move-result v5
+-
+-    if-eqz v5, :cond_0
+-
+-    invoke-virtual {v1, v4}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
+-
+-    move-result-object v5
+-
+-    invoke-virtual {v5}, Ljava/lang/Object;->toString()Ljava/lang/String;
+-
+-    move-result-object v5
+-
+-    invoke-static {p0, v5}, Lcom/android/settings/Utils;->hasPackage(Landroid/content/Context;Ljava/lang/String;)Z
+-
+-    move-result v5
+-
+-    if-eqz v5, :cond_0
+-
+-    invoke-virtual {v1, v4}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
+-
+-    move-result-object v5
+-
+-    invoke-virtual {v5}, Ljava/lang/Object;->toString()Ljava/lang/String;
+-
+-    move-result-object v5
+-
+-    invoke-virtual {v0, v5, v2}, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;->setVideoEnhancerSettingState(Ljava/lang/String;I)V
+-
+-    :cond_0
+-    add-int/lit8 v4, v4, 0x1
+-
+-    goto :goto_0
+-
+-    :cond_1
+-    new-instance v1, Lorg/json/JSONObject;
+-
+-    invoke-direct {v1, p1}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+-
+-    const-string/jumbo p1, "true_names"
+-
+-    invoke-virtual {v1, p1}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+-
+-    move-result-object p1
+-
+-    :goto_1
+-    invoke-virtual {p1}, Lorg/json/JSONArray;->length()I
+-
+-    move-result v1
+-
+-    if-ge v2, v1, :cond_3
+-
+-    invoke-virtual {p1, v2}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v3, v1}, Ljava/util/HashSet;->contains(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_2
+-
+-    invoke-virtual {p1, v2}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {p0, v1}, Lcom/android/settings/Utils;->hasPackage(Landroid/content/Context;Ljava/lang/String;)Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_2
+-
+-    invoke-virtual {p1, v2}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v0, v1}, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;->getVideoEnhancerSettingState(Ljava/lang/String;)I
+-
+-    move-result v1
+-
+-    const/4 v4, 0x1
+-
+-    if-eq v1, v4, :cond_2
+-
+-    invoke-virtual {p1, v2}, Lorg/json/JSONArray;->get(I)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->toString()Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v0, v1, v4}, Lcom/samsung/android/displaysolution/SemDisplaySolutionManager;->setVideoEnhancerSettingState(Ljava/lang/String;I)V
+-    :try_end_0
+-    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_0} :catch_0
+-
+-    :cond_2
+-    add-int/lit8 v2, v2, 0x1
+-
+-    goto :goto_1
+-
+-    :cond_3
+-    return-void
+-
+-    :catch_0
+-    move-exception p0
+-
+-    new-instance p1, Ljava/lang/StringBuilder;
+-
+-    const-string v0, "Failed to get VideoEnhanceAppInfo from json object. "
+-
+-    invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {p0}, Lorg/json/JSONException;->getMessage()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    const-string v0, "UsefulfeatureUtils"
+-
+-    invoke-static {v0, p1}, Landroid/util/Log;->secD(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    invoke-virtual {p0}, Lorg/json/JSONException;->printStackTrace()V
+-
+-    return-void
+-.end method
+-
+ .method public static turnOffFunctionsConflictWithOneHandedMode(Landroid/content/Context;)V
+     .locals 8
+ 

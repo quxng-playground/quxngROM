@@ -19,6 +19,11 @@ ABORT()
 # Applies a unified diff patch to the provided APK/JAR decoded directory.
 APPLY_PATCH()
 {
+    _APPLY_PATCH "$@"
+}
+
+_APPLY_PATCH()
+{
     _CHECK_NON_EMPTY_PARAM "PARTITION" "$1" || return 1
     _CHECK_NON_EMPTY_PARAM "FILE" "$2" || return 1
     _CHECK_NON_EMPTY_PARAM "PATCH" "$3" || return 1

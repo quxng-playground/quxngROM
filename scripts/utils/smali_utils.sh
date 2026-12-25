@@ -17,6 +17,11 @@ source "$SRC_DIR/scripts/utils/common_utils.sh"
 # - strip <method>: Deletes the supplied method in the provided smali file
 SMALI_PATCH()
 {
+    _SMALI_PATCH "$@"
+}
+
+_SMALI_PATCH()
+{
     _CHECK_NON_EMPTY_PARAM "PARTITION" "$1" || return 1
     _CHECK_NON_EMPTY_PARAM "FILE" "$2" || return 1
     _CHECK_NON_EMPTY_PARAM "SMALI" "$3" || return 1
@@ -70,6 +75,18 @@ SMALI_PATCH()
     fi
 
     local FILE_PATH="$APKTOOL_DIR/$PARTITION/${FILE//system\//}"
+
+    # DEX numbering can change between donors. Only accept a unique full class path.
+    if [[ ! -f "$FILE_PATH/$SMALI" && "$SMALI" =~ ^smali(_classes[0-9]+)?/ ]]; then
+        local candidates=() candidate
+        for candidate in "$FILE_PATH"/smali{,_classes[0-9]*}/"${SMALI#*/}"; do
+            [[ -f "$candidate" ]] && candidates+=("$candidate")
+        done
+        if (( ${#candidates[@]} == 1 )); then
+            SMALI="${candidates[0]#"$FILE_PATH/"}"
+            LOG "- Found relocated class at $SMALI"
+        fi
+    fi
 
     # Check if provided smali exists
     if [ ! -f "$FILE_PATH/$SMALI" ]; then

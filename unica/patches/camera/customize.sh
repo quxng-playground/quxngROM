@@ -60,6 +60,15 @@ if ! $SOURCE_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
     if $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
         ADD_TO_WORK_DIR "r9qxxx" "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" 0 0 644 "u:object_r:system_file:s0"
         ADD_TO_WORK_DIR "r9qxxx" "system" "system/priv-app/SamsungCamera/SamsungCamera.apk.prof" 0 0 644 "u:object_r:system_file:s0"
+
+        if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+            # The r9qxxx app only knows One UI versions up to 8.0 (80000) and crashes on anything newer
+            SMALI_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+                "smali_classes3/x1/e.smali" "replace" \
+                'J()Lx1/k;' \
+                'iput v0, p0, Lx1/e;->h:I' \
+                '    const v1, 0x13880\n\n    if-le v0, v1, :cond_oneui\n\n    move v0, v1\n\n    :cond_oneui\n    iput v0, p0, Lx1/e;->h:I'
+        fi
     fi
 else
     if ! $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then

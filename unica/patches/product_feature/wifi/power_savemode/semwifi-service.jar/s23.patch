@@ -1,0 +1,275 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Disable MOBILEAP_POWER_SAVEMODE on S23 donor
+
+---
+
+diff --git a/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali b/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali
+index 7b22b59..480804e 100644
+--- a/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApChipInfo.smali
+@@ -668,7 +668,7 @@
+ 
+     new-instance v2, Ljava/lang/StringBuilder;
+ 
+-    const-string v3, "Support power save mode, SEC_PRODUCT_FEATURE_WLAN_SUPPORT_MOBILEAP_POWER_SAVEMODE : true SoftAp_PowerSave : "
++    const-string v3, "Support power save mode, SEC_PRODUCT_FEATURE_WLAN_SUPPORT_MOBILEAP_POWER_SAVEMODE : false SoftAp_PowerSave : "
+ 
+     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+ 
+@@ -682,7 +682,7 @@
+ 
+     invoke-virtual {p0, v2}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
+ 
+-    iput-boolean v5, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->mSupportPowerSave:Z
++    iput-boolean v4, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->mSupportPowerSave:Z
+ 
+     invoke-virtual {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->isKoreaModelForWifiSharingLite()Z
+ 
+@@ -1656,61 +1656,11 @@
+ .end method
+ 
+ .method public supportSoftApPowerSave()Z
+-    .locals 2
+-
+-    sget-boolean v0, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->mIsReadSoftApInfo:Z
+-
+-    if-nez v0, :cond_0
+-
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    const-string v1, "supportSoftApPowerSave() !!! try to use before init !!!! :"
+-
+-    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    new-instance v1, Ljava/lang/Throwable;
+-
+-    invoke-direct {v1}, Ljava/lang/Throwable;-><init>()V
+-
+-    invoke-static {v1}, Landroid/util/Log;->getStackTraceString(Ljava/lang/Throwable;)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {p0, v0}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->addMHSDumpLog(Ljava/lang/String;)V
+-
+-    :cond_0
+-    iget-boolean v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->mSupportPowerSave:Z
+-
+-    if-nez v0, :cond_2
+-
+-    iget-object p0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->mSemWifiApChipSupportInfo:Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo$SemWifiApChipSupportInfo;
+-
+-    if-eqz p0, :cond_1
+-
+-    invoke-virtual {p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo$SemWifiApChipSupportInfo;->isSupportedSoftApPowerSave()Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_1
+-
+-    goto :goto_0
++    .locals 0
+ 
+-    :cond_1
+     const/4 p0, 0x0
+ 
+     return p0
+-
+-    :cond_2
+-    :goto_0
+-    const/4 p0, 0x1
+-
+-    return p0
+ .end method
+ 
+ .method public supportThisSoftApFeature(I)Z
+diff --git a/smali/com/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl.smali b/smali/com/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl.smali
+index 6b20f8b..f4fdf3f 100644
+--- a/smali/com/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl.smali
++++ b/smali/com/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl.smali
+@@ -389,177 +389,7 @@
+ .end method
+ 
+ .method public initializedSemWifiApPowerSaveImpl()V
+-    .locals 6
+-
+-    invoke-static {}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getInstance()Lcom/samsung/android/server/wifi/SemWifiInjector;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getWifiApChipInfo()Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;
+-
+-    move-result-object v0
+-
+-    const/4 v1, 0x3
+-
+-    invoke-virtual {v0, v1}, Lcom/samsung/android/server/wifi/ap/SemWifiApChipInfo;->supportThisSoftApFeature(I)Z
+-
+-    move-result v0
+-
+-    const-string v1, "SemWifiApPowerSaveImpl"
+-
+-    if-nez v0, :cond_0
+-
+-    const-string p0, "SEC product feature and chip does not support power save mode feature"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+-
+-    return-void
+-
+-    :cond_0
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mContext:Landroid/content/Context;
+-
+-    const-string v2, "wifi"
+-
+-    invoke-virtual {v0, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+-
+-    move-result-object v0
+-
+-    check-cast v0, Landroid/net/wifi/WifiManager;
+-
+-    iput-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mWifiManager:Landroid/net/wifi/WifiManager;
+-
+-    new-instance v0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$SoftApCallback;
+-
+-    invoke-direct {v0, p0}, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$SoftApCallback;-><init>(Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;)V
+-
+-    iput-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mSoftApCallback:Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$SoftApCallback;
+-
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mWifiManager:Landroid/net/wifi/WifiManager;
+-
+-    new-instance v2, Landroid/os/HandlerExecutor;
+-
+-    new-instance v3, Landroid/os/Handler;
+-
+-    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+-
+-    move-result-object v4
+-
+-    invoke-direct {v3, v4}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+-
+-    invoke-direct {v2, v3}, Landroid/os/HandlerExecutor;-><init>(Landroid/os/Handler;)V
+-
+-    iget-object v3, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mSoftApCallback:Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$SoftApCallback;
+-
+-    invoke-virtual {v0, v2, v3}, Landroid/net/wifi/WifiManager;->registerSoftApCallback(Ljava/util/concurrent/Executor;Landroid/net/wifi/WifiManager$SoftApCallback;)V
+-
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+-
+-    move-result-object v0
+-
+-    const-string v2, "wifi_ap_powersave_mode_checked"
+-
+-    invoke-static {v2}, Landroid/provider/Settings$Secure;->getUriFor(Ljava/lang/String;)Landroid/net/Uri;
+-
+-    move-result-object v3
+-
+-    const/4 v4, 0x0
+-
+-    iget-object v5, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mWifiApPowerSaveImplContentObserver:Landroid/database/ContentObserver;
+-
+-    invoke-virtual {v0, v3, v4, v5}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
+-
+-    invoke-static {}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getInstance()Lcom/samsung/android/server/wifi/SemWifiInjector;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getWifiApServiceImpl()Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;
+-
+-    move-result-object v0
+-
+-    iput-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mWifiApServiceImpl:Lcom/samsung/android/server/wifi/ap/SemWifiApServiceImpl;
+-
+-    invoke-static {}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getInstance()Lcom/samsung/android/server/wifi/SemWifiInjector;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getWifiApIntentHandler()Lcom/samsung/android/server/wifi/ap/SemWifiApIntentHandler;
+-
+-    move-result-object v0
+-
+-    iput-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->semWifiApIntentHandler:Lcom/samsung/android/server/wifi/ap/SemWifiApIntentHandler;
+-
+-    new-instance v3, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$$ExternalSyntheticLambda0;
+-
+-    invoke-direct {v3}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object p0, v3, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$$ExternalSyntheticLambda0;->f$0:Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;
+-
+-    invoke-static {}, Ljava/lang/invoke/VarHandle;->storeStoreFence()V
+-
+-    invoke-virtual {v0, v3}, Lcom/samsung/android/server/wifi/ap/SemWifiApIntentHandler;->registerListener(Lcom/samsung/android/server/wifi/ap/SemWifiApIntentHandler$ScreenStateListner;)V
+-
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->semWifiApIntentHandler:Lcom/samsung/android/server/wifi/ap/SemWifiApIntentHandler;
+-
+-    new-instance v3, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$$ExternalSyntheticLambda1;
+-
+-    invoke-direct {v3}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object p0, v3, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl$$ExternalSyntheticLambda1;->f$0:Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;
+-
+-    invoke-static {}, Ljava/lang/invoke/VarHandle;->storeStoreFence()V
+-
+-    invoke-virtual {v0, v3}, Lcom/samsung/android/server/wifi/ap/SemWifiApIntentHandler;->registerListener(Lcom/samsung/android/server/wifi/ap/SemWifiApIntentHandler$UsbCableStateListner;)V
+-
+-    invoke-static {}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getInstance()Lcom/samsung/android/server/wifi/SemWifiInjector;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/SemWifiInjector;->getWifiManagerProxy()Lcom/samsung/android/server/wifi/SemWifiManagerProxy;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Lcom/samsung/android/server/wifi/SemWifiManagerProxy;->isScreenOn()Z
+-
+-    move-result v0
+-
+-    iput-boolean v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mIsLcdOn:Z
+-
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+-
+-    move-result-object v0
+-
+-    const/16 v3, 0xa
+-
+-    invoke-static {v0, v2, v3}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+-
+-    move-result v0
+-
+-    iput v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mPowerSaveChecked:I
+-
+-    const/4 v4, 0x1
+-
+-    if-ne v0, v3, :cond_1
+-
+-    iget-object v0, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mContext:Landroid/content/Context;
+-
+-    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+-
+-    move-result-object v0
+-
+-    invoke-static {v0, v2, v4}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+-
+-    iput v4, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->mPowerSaveChecked:I
+-
+-    :cond_1
+-    iput-boolean v4, p0, Lcom/samsung/android/server/wifi/ap/SemWifiApPowerSaveImpl;->isAlreadyInitialized:Z
+-
+-    const-string p0, "initializing SoftAp Power save has been completed"
+-
+-    invoke-static {v1, p0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
++    .locals 0
+ 
+     return-void
+ .end method

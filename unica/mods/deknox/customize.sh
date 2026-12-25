@@ -9,9 +9,26 @@ else
 fi
 
 DELETE_FROM_WORK_DIR "system" "system/app/BlockchainBasicKit"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/installd" 0 2000 755 "u:object_r:installd_exec:s0"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/vdc" 0 2000 755 "u:object_r:vdc_exec:s0"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/vold" 0 2000 755 "u:object_r:vold_exec:s0"
+# These must match the framework they are paired with: the donor's IVold/IInstalld have fewer methods than
+# S23's (One UI 8.5), which shifts the binder transaction codes (eg. lockCeStorage -> destroyUserStorage),
+# and its libandroid_servers.so registers JNI methods that no longer exist in S23's services.jar.
+# Keep the S23 binaries along with the libraries they link against.
+if [[ "$SOURCE_FIRMWARE" != SM-S911B/* ]]; then
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/installd" 0 2000 755 "u:object_r:installd_exec:s0"
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/vdc" 0 2000 755 "u:object_r:vdc_exec:s0"
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/vold" 0 2000 755 "u:object_r:vold_exec:s0"
+    DELETE_FROM_WORK_DIR "system" "system/lib/android.hardware.weaver@1.0.so"
+    DELETE_FROM_WORK_DIR "system" "system/lib/hidl_comm_ddar_client.so"
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/lib/libandroid_servers.so" 0 0 644 "u:object_r:system_lib_file:s0"
+    DELETE_FROM_WORK_DIR "system" "system/lib/libhermes_cred.so"
+    DELETE_FROM_WORK_DIR "system" "system/lib/vendor.samsung.hardware.tlc.ddar@1.0.so"
+    DELETE_FROM_WORK_DIR "system" "system/lib64/android.hardware.weaver@1.0.so"
+    DELETE_FROM_WORK_DIR "system" "system/lib64/hidl_comm_ddar_client.so"
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/lib64/libandroid_servers.so" 0 0 644 "u:object_r:system_lib_file:s0"
+    DELETE_FROM_WORK_DIR "system" "system/lib64/libdualdar.so"
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/lib64/libepm.so" 0 0 644 "u:object_r:system_lib_file:s0"
+    DELETE_FROM_WORK_DIR "system" "system/lib64/vendor.samsung.hardware.tlc.ddar@1.0.so"
+fi
 # Support legacy sdFAT kernel drivers (pre-API 35)
 # Check unica/patches/legacy/customize.sh for more info.
 if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ] && \
@@ -38,12 +55,8 @@ DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.sa
 DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.samsung.android.knox.zt.framework.xml"
 DELETE_FROM_WORK_DIR "system" "system/etc/permissions/signature-permissions-com.samsung.android.kgclient.xml"
 DELETE_FROM_WORK_DIR "system" "system/etc/sysconfig/preinstalled-packages-com.samsung.android.coldwalletservice.xml"
-DELETE_FROM_WORK_DIR "system" "system/lib/android.hardware.weaver@1.0.so"
-DELETE_FROM_WORK_DIR "system" "system/lib/hidl_comm_ddar_client.so"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/lib/libandroid_servers.so" 0 0 644 "u:object_r:system_lib_file:s0"
 DELETE_FROM_WORK_DIR "system" "system/lib/libdualdar.so"
 DELETE_FROM_WORK_DIR "system" "system/lib/libepm.so"
-DELETE_FROM_WORK_DIR "system" "system/lib/libhermes_cred.so"
 DELETE_FROM_WORK_DIR "system" "system/lib/libkeyutils.so"
 DELETE_FROM_WORK_DIR "system" "system/lib/libknox_filemanager.so"
 ADD_TO_WORK_DIR "$DONOR" "system" "system/lib/libmdf.so" 0 0 644 "u:object_r:system_lib_file:s0"
@@ -52,20 +65,18 @@ DELETE_FROM_WORK_DIR "system" "system/lib/libpersona.so"
 DELETE_FROM_WORK_DIR "system" "system/lib/libsdp_crypto.so"
 DELETE_FROM_WORK_DIR "system" "system/lib/libsdp_kekm.so"
 DELETE_FROM_WORK_DIR "system" "system/lib/libsdp_sdk.so"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/lib/libsqlite.so" 0 0 644 "u:object_r:system_lib_file:s0"
-DELETE_FROM_WORK_DIR "system" "system/lib/vendor.samsung.hardware.tlc.ddar@1.0.so"
-DELETE_FROM_WORK_DIR "system" "system/lib64/android.hardware.weaver@1.0.so"
-DELETE_FROM_WORK_DIR "system" "system/lib64/hidl_comm_ddar_client.so"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/lib64/libandroid_servers.so" 0 0 644 "u:object_r:system_lib_file:s0"
-DELETE_FROM_WORK_DIR "system" "system/lib64/libdualdar.so"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/lib64/libepm.so" 0 0 644 "u:object_r:system_lib_file:s0"
+# The donor libsqlite is built against another libcrypto (HMAC_CTX size), SQLCipher smashes the stack with the S23 one
+if [[ "$SOURCE_FIRMWARE" != SM-S911B/* ]]; then
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/lib/libsqlite.so" 0 0 644 "u:object_r:system_lib_file:s0"
+fi
 ADD_TO_WORK_DIR "$DONOR" "system" "system/lib64/libmdf.so" 0 0 644 "u:object_r:system_lib_file:s0"
 DELETE_FROM_WORK_DIR "system" "system/lib64/libmdfpp_req.so"
 DELETE_FROM_WORK_DIR "system" "system/lib64/libsdp_crypto.so"
 DELETE_FROM_WORK_DIR "system" "system/lib64/libsdp_kekm.so"
 DELETE_FROM_WORK_DIR "system" "system/lib64/libsdp_sdk.so"
-ADD_TO_WORK_DIR "$DONOR" "system" "system/lib64/libsqlite.so" 0 0 644 "u:object_r:system_lib_file:s0"
-DELETE_FROM_WORK_DIR "system" "system/lib64/vendor.samsung.hardware.tlc.ddar@1.0.so"
+if [[ "$SOURCE_FIRMWARE" != SM-S911B/* ]]; then
+    ADD_TO_WORK_DIR "$DONOR" "system" "system/lib64/libsqlite.so" 0 0 644 "u:object_r:system_lib_file:s0"
+fi
 DELETE_FROM_WORK_DIR "system" "system/priv-app/HdmApk"
 DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxFrameBufferProvider"
 DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxGuard"
@@ -75,7 +86,7 @@ DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxPushManager"
 DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxSandbox"
 DELETE_FROM_WORK_DIR "system" "system/priv-app/KnoxZtFramework"
 
-if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
+if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]] && [[ "$SOURCE_FIRMWARE" != SM-S911B/* ]]; then
     ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/apexd" 0 2000 755 "u:object_r:apexd_exec:s0"
     ADD_TO_WORK_DIR "$DONOR" "system" "system/bin/gsid" 0 2000 755 "u:object_r:gsid_exec:s0"
     ADD_TO_WORK_DIR "$DONOR" "system" "system/lib/service.incremental.so" 0 0 644 "u:object_r:system_lib_file:s0"
@@ -83,10 +94,21 @@ if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
 fi
 
 if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
-    APPLY_PATCH "system" "system/framework/framework.jar" \
-        "$MODPATH/vold/framework.jar/0001-Add-token-argument-in-unlockCeStorage.patch"
-    APPLY_PATCH "system" "system/framework/services.jar" \
-        "$MODPATH/vold/services.jar/0001-Add-token-argument-in-unlockCeStorage.patch"
+    if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+        # S23 IVold.unlockCeStorage already takes (ILjava/lang/String;[B)V in framework.jar and services.jar.
+        # Devices launched with API <= 30 pass a Gatekeeper token, which the S23 vold rejects with EINVAL. The user
+        # storage then stays locked after entering the PIN ("Phone is starting..."), so never pass it.
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/locksettings/LockSettingsService.smali" "replace" \
+            "unlockCeStorage(ILcom/android/server/locksettings/SyntheticPasswordManager\$SyntheticPassword;)V" \
+            'const/16 v6, 0x1e' \
+            'const/16 v6, 0x0'
+    else
+        APPLY_PATCH "system" "system/framework/framework.jar" \
+            "$MODPATH/vold/framework.jar/0001-Add-token-argument-in-unlockCeStorage.patch"
+        APPLY_PATCH "system" "system/framework/services.jar" \
+            "$MODPATH/vold/services.jar/0001-Add-token-argument-in-unlockCeStorage.patch"
+    fi
 fi
 
 unset DONOR
@@ -99,7 +121,8 @@ SOURCE_FILE_ATTR="${SOURCE_FILE_ATTR//\//\\\/}"
 LOG "- Replacing SourceFile attribute in /system/system/framework/services.jar"
 find "$APKTOOL_DIR/system/framework/services.jar" -type f -name "*.smali" -print0 \
     | xargs -0 -I "{}" -P "$(nproc)" sed -i "s/^\.source.*/\.source \"SourceFile\"/g" "{}"
-if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
+if [[ "$SOURCE_FIRMWARE" != SM-S911B/* ]] && \
+        [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
     SMALI_PATCH "system" "system/framework/services.jar" \
         "smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali" "replace" \
         "updateServiceHolder(Z)V" \
@@ -109,30 +132,54 @@ if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVE
 fi
 
 # SEC_PRODUCT_FEATURE_KNOX_SUPPORT_SDP
-APPLY_PATCH "system" "system/framework/framework.jar" \
-    "$MODPATH/sdp/framework.jar/0001-Nuke-Knox-SDP.patch"
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/sdp/services.jar/0001-Nuke-Knox-SDP.patch"
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/sdp/framework.jar/s23.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/sdp/services.jar/s23.patch"
+else
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/sdp/framework.jar/0001-Nuke-Knox-SDP.patch"
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/sdp/services.jar/0001-Nuke-Knox-SDP.patch"
+fi
 
 # SEC_PRODUCT_FEATURE_KNOX_SUPPORT_DUAL_DAR
 APPLY_PATCH "system" "system/app/Traceur/Traceur.apk" \
     "$MODPATH/ddar/Traceur.apk/0001-Nuke-Knox-DualDAR.patch"
-APPLY_PATCH "system" "system/framework/framework.jar" \
-    "$MODPATH/ddar/framework.jar/0001-Nuke-Knox-DualDAR.patch"
-APPLY_PATCH "system" "system/framework/framework.jar" \
-    "$MODPATH/ddar/framework.jar/0002-Nuke-MDF.patch"
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/ddar/framework.jar/s23-ddar.patch"
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/ddar/framework.jar/s23-mdf.patch"
+else
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/ddar/framework.jar/0001-Nuke-Knox-DualDAR.patch"
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/ddar/framework.jar/0002-Nuke-MDF.patch"
+fi
 APPLY_PATCH "system" "system/framework/knoxsdk.jar" \
     "$MODPATH/ddar/knoxsdk.jar/0001-Nuke-Knox-DualDAR.patch"
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/ddar/services.jar/0001-Nuke-Knox-DualDAR.patch"
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/ddar/services.jar/s23.patch"
+else
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/ddar/services.jar/0001-Nuke-Knox-DualDAR.patch"
+fi
 APPLY_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
     "$MODPATH/ddar/DeviceDiagnostics.apk/0001-Nuke-Knox-DualDAR.patch"
 APPLY_PATCH "system" "system/priv-app/KnoxCore/KnoxCore.apk" \
     "$MODPATH/ddar/KnoxCore.apk/0001-Nuke-Knox-DualDAR.patch"
 APPLY_PATCH "system" "system/priv-app/ManagedProvisioning/ManagedProvisioning.apk" \
     "$MODPATH/ddar/ManagedProvisioning.apk/0001-Nuke-Knox-DualDAR.patch"
-APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "$MODPATH/ddar/SecSettings.apk/0001-Nuke-Knox-DualDAR.patch"
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/ddar/SecSettings.apk/s23.patch"
+else
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/ddar/SecSettings.apk/0001-Nuke-Knox-DualDAR.patch"
+fi
 APPLY_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
     "$MODPATH/ddar/SecSettingsIntelligence.apk/0001-Nuke-Knox-DualDAR.patch"
 APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
@@ -168,23 +215,28 @@ SMALI_PATCH "system" "system/framework/knoxsdk.jar" \
     > /dev/null
 APPLY_PATCH "system" "system/framework/knoxsdk.jar" \
     "$MODPATH/hdm/knoxsdk.jar/0001-Nuke-Knox-HDM.patch"
-if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/enterprise/hdm/HdmSakManager.smali" "replace" \
-        "isSupported(Landroid/content/Context;)Z" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        > /dev/null
-    SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/enterprise/hdm/HdmVendorController.smali" "replace" \
-        "<init>()V" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        > /dev/null
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/hdm/services.jar/s23.patch"
+else
+    if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/enterprise/hdm/HdmSakManager.smali" "replace" \
+            "isSupported(Landroid/content/Context;)Z" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            > /dev/null
+        SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/enterprise/hdm/HdmVendorController.smali" "replace" \
+            "<init>()V" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            > /dev/null
+    fi
+    # TODO nuke HdmVendorController.smali
+    APPLY_PATCH "system" "system/framework/services.jar" \
+        "$MODPATH/hdm/services.jar/0001-Nuke-Knox-HDM.patch"
 fi
-# TODO nuke HdmVendorController.smali
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/hdm/services.jar/0001-Nuke-Knox-HDM.patch"
 SMALI_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
     "smali/com/samsung/android/knox/hdm/HdmManager.smali" "replaceall" \
     "$HDM_VERSION" \
@@ -219,8 +271,13 @@ SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     "$HDM_POLICY_TYPE" \
     "HDM_POLICY_TYPE" \
     > /dev/null
-APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-    "$MODPATH/hdm/SecSettings.apk/0001-Nuke-Knox-HDM.patch"
+if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/hdm/SecSettings.apk/s23.patch"
+else
+    APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "$MODPATH/hdm/SecSettings.apk/0001-Nuke-Knox-HDM.patch"
+fi
 SMALI_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
     "smali_classes2/com/samsung/android/knox/hdm/HdmManager.smali" "replaceall" \
     "$HDM_VERSION" \
@@ -306,8 +363,11 @@ APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/knoxguard/services.jar/0001-Disable-KnoxGuard.patch"
 
 # SEC_PRODUCT_FEATURE_SECURITY_SUPPORT_KNOX_MATRIX_AI_PRIVACY
-APPLY_PATCH "system" "system/framework/framework.jar" \
-    "$MODPATH/kmxai/framework.jar/0001-Nuke-Knox-Matrix-AI-Privacy.patch"
+# S23's AppOpsService creates a PermissionDataController on boot, so its framework classes must be kept.
+if [[ "$SOURCE_FIRMWARE" != SM-S911B/* ]]; then
+    APPLY_PATCH "system" "system/framework/framework.jar" \
+        "$MODPATH/kmxai/framework.jar/0001-Nuke-Knox-Matrix-AI-Privacy.patch"
+fi
 
 # SEC_PRODUCT_FEATURE_FRAMEWORK_SUPPORT_BLOCKCHAIN_SERVICE
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_BLOCKCHAIN_SERVICE" --delete
@@ -316,8 +376,13 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
     "SERVICE_SAMSUNG_BLOCKCHAIN:Z = true" \
     "SERVICE_SAMSUNG_BLOCKCHAIN:Z = false"
 if [[ "$TARGET_SECURITY_CONFIG_ESE_CHIP_VENDOR" == "none" ]] && [[ "$TARGET_SECURITY_CONFIG_ESE_COS_NAME" == "none" ]]; then
-    APPLY_PATCH "system" "system/framework/services.jar" \
-        "$MODPATH/ese+blockchain/services.jar/0001-Nuke-BlockchainTZService.patch"
+    if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
+        APPLY_PATCH "system" "system/framework/services.jar" \
+            "$MODPATH/ese+blockchain/services.jar/s23.patch"
+    else
+        APPLY_PATCH "system" "system/framework/services.jar" \
+            "$MODPATH/ese+blockchain/services.jar/0001-Nuke-BlockchainTZService.patch"
+    fi
 else
     APPLY_PATCH "system" "system/framework/services.jar" \
         "$MODPATH/blockchain/services.jar/0001-Nuke-BlockchainTZService.patch"

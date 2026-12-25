@@ -61,6 +61,19 @@ VENDOR_API_LIST="$(find "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/mapping" -type 
                     sed '/.compat./d' | sed 's/.cil//' | sed 's/\./_/' | sort)"
 # ]
 
+# S23 system_ext 30.0.cil references vendor_smcinvoke_device_30_0 without declaring it.
+MAPPING_FILE="$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/mapping/$CIL_NAME.cil"
+SMCI_ATTR="vendor_smcinvoke_device_${CIL_NAME//./_}"
+if [ -f "$MAPPING_FILE" ] && \
+        grep -q -F "$SMCI_ATTR" "$MAPPING_FILE" && \
+        ! grep -q -F "(typeattribute $SMCI_ATTR)" "$MAPPING_FILE" && \
+        grep -q -F "(type vendor_smcinvoke_device)" "$WORK_DIR/vendor/etc/selinux/vendor_sepolicy.cil"; then
+    PATCHED=true
+    LOG "- Adding missing (typeattribute $SMCI_ATTR) to ${MAPPING_FILE//$WORK_DIR/}"
+    sed -i "1i (typeattribute $SMCI_ATTR)" "$MAPPING_FILE"
+fi
+unset MAPPING_FILE SMCI_ATTR
+
 for e in $ENTRIES; do
     if grep -q -F "($e)" "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/mapping/$CIL_NAME.cil" || \
          grep -q -F "${e}_${CIL_NAME//./_}" "$WORK_DIR/$(GET_SYSTEM_EXT)/etc/selinux/mapping/$CIL_NAME.cil"; then

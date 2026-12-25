@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: quxngROM <noreply@example.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Disable MOBILEAP_DUALAP on S23 donor
+
+---
+
+diff --git a/smali/com/android/settings/Utils.smali b/smali/com/android/settings/Utils.smali
+index 5a9a8ba..261c0c8 100644
+--- a/smali/com/android/settings/Utils.smali
++++ b/smali/com/android/settings/Utils.smali
+@@ -111,7 +111,7 @@
+ 
+     sput-boolean v2, Lcom/android/settings/Utils;->SPF_SupportMobileApEnhanced:Z
+ 
+-    sput-boolean v2, Lcom/android/settings/Utils;->SPF_SupportMobileApDualAp:Z
++    sput-boolean v1, Lcom/android/settings/Utils;->SPF_SupportMobileApDualAp:Z
+ 
+     sput-boolean v2, Lcom/android/settings/Utils;->SPF_SupportInstantHotspot:Z
+ 
