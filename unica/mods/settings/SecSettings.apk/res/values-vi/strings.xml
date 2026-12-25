@@ -56,4 +56,6 @@
     <string name="unica_updates_title">Cập nhật UN1CA</string>
     <string name="unica_vulkan_summary">Không ổn định và có thể gây ra vấn đề!</string>
     <string name="unica_vulkan_title">Bật trình kết xuất Vulkan</string>
+    <string name="unica_oneui_font_summary">Thay thế Roboto trong các ứng dụng dùng phông chữ hệ thống</string>
+    <string name="unica_oneui_font_title">Dùng phông chữ One UI ở mọi nơi</string>
 </resources>

@@ -18,6 +18,24 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
     '    invoke-virtual {p0, p3}, Landroid/app/Application;->attach(Landroid/content/Context;)V\n\n    invoke-static {p3}, Lio/mesalabs/unica/SamsungPropsHooks;->init(Landroid/content/Context;)V' \
     > /dev/null
 
+# Add an alternative font list which uses One UI Sans in place of Roboto (persist.sys.unica.oneuifont)
+if [ -f "$WORK_DIR/system/system/fonts/OneUISans-VF.ttf" ]; then
+    LOG "- Adding /system/system/etc/font_fallback_oneui.xml"
+    EVAL "cp -a \"$WORK_DIR/system/system/etc/font_fallback.xml\" \"$WORK_DIR/system/system/etc/font_fallback_oneui.xml\""
+    EVAL "sed -i -E '/<family name=\"(sans-serif|roboto|roboto-flex)\">/,/<\/family>/{s/wght,ital/wght/;s/Roboto(Flex)?-Regular/OneUISans-VF/}' \"$WORK_DIR/system/system/etc/font_fallback_oneui.xml\""
+    SET_METADATA "system" "system/etc/font_fallback_oneui.xml" 0 0 644 "u:object_r:system_font_fallback_file:s0"
+    SMALI_PATCH "system" "system/framework/framework.jar" \
+        "smali_classes2/android/graphics/fonts/SystemFonts.smali" "replace" \
+        '<clinit>()V' \
+        '.locals 2' \
+        '.locals 3'
+    SMALI_PATCH "system" "system/framework/framework.jar" \
+        "smali_classes2/android/graphics/fonts/SystemFonts.smali" "replace" \
+        '<clinit>()V' \
+        'const-string v1, "font_fallback.xml"' \
+        'const-string v1, "persist.sys.unica.oneuifont"\n\n    const/4 v2, 0x1\n\n    invoke-static {v1, v2}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z\n\n    move-result v2\n\n    const-string v1, "font_fallback.xml"\n\n    if-eqz v2, :cond_0\n\n    const-string v1, "font_fallback_oneui.xml"\n\n    :cond_0'
+fi
+
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
 # Disable stock OTA references

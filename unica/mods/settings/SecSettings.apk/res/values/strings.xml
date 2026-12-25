@@ -58,4 +58,6 @@
     <string name="unica_updates_title">UN1CA Updates</string>
     <string name="unica_vulkan_summary">This is unstable and might cause issues!</string>
     <string name="unica_vulkan_title">Enable Vulkan renderer</string>
+    <string name="unica_oneui_font_summary">Replaces Roboto in apps that use the system font</string>
+    <string name="unica_oneui_font_title">Use One UI font everywhere</string>
 </resources>
