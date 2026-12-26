@@ -11,7 +11,7 @@ The quxngROM build system automatically builds the required tools, downloads and
 
 # Features
 ### Core features:
-- Based on the latest stable Galaxy S22 firmware
+- Based on Galaxy S23 firmware (One UI 8.5)
 - EROFS powered
 - Galaxy S25 wallpapers/sounds included
 - Galaxy AI support
@@ -29,7 +29,6 @@ The quxngROM build system automatically builds the required tools, downloads and
 - High end animations
 - Native/live blur support
 - AOD clock transition support
-- Adaptive color tone support
 - Adaptive refresh rate support
 - Extra brightness support
 - Picture remaster support
@@ -50,13 +49,12 @@ The quxngROM build system automatically builds the required tools, downloads and
 \* DeX via HDMI not available for devices without USB-C DP support
 
 ### quxngROM features:
-- Integrated OTA updates app
 - Native/live blur toggle
 - One UI Home animations option
 - Vulkan renderer toggle
+- One UI Sans font everywhere toggle
 - Key attestation spoof ([TrickyStore](https://github.com/5ec1cff/TrickyStore)) options*
 - Play Integrity Fix integrated
-- Ability to hide installed apps ([Hide My Applist](https://github.com/Dr-TSNG/Hide-My-Applist))
 - Ability to hide developer options
 - Allow app downgrade toggle
 - Allow installing apps with old targetSdk toggle
