@@ -60,7 +60,7 @@ SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     'ro.product.model' \
     'ro.boot.em.model'
 
-LOG_STEP_IN "- Adding UN1CA Settings"
+LOG_STEP_IN "- Adding quxngROM Settings"
 
 # Dynamically patch SecSettings
 # - Add missing/non-xml files in place
@@ -92,7 +92,7 @@ done < <(find "$MODPATH/SecSettings.apk" -type f)
 
 if [[ "$SOURCE_FIRMWARE" == SM-S911B/* ]]; then
     # R8 made the AlertDialog.Builder setters return void and merged StartActivityForResult into a class with an int ID
-    LOG "- Adapting UN1CA Settings to the S23 AndroidX classes"
+    LOG "- Adapting quxngROM Settings to the S23 AndroidX classes"
     EVAL "sed -i -E 's/(AlertDialog\\\$Builder;->set[A-Za-z]+\([^)]*\))Landroidx\S+/\1V/' \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4/io/mesalabs/unica/utils/Utils.smali\""
     for f in "keybox/KeyboxLoadPreferenceController" "pif/PIFCustomPreferenceController"; do
         EVAL "sed -i -E 's/^    invoke-direct \{p1\}, (\S+StartActivityForResult;-><init>\()\)V/    const\/4 p2, 0x0\n\n    invoke-direct {p1, p2}, \1I)V/' \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/smali_classes4/io/mesalabs/unica/settings/$f.smali\""
